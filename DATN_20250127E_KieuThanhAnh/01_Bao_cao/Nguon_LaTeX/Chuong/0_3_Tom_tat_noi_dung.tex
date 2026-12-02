@@ -1,0 +1,20 @@
+\begin{center}
+    \Large{\textbf{TÓM TẮT NỘI DUNG ĐỒ ÁN}}
+\end{center}
+
+Tác tử dùng mô hình ngôn ngữ lớn hỗ trợ doanh nghiệp tra cứu tài liệu và gọi công cụ. Nội dung truy hồi và nội dung từ công cụ có thể chứa chỉ thị độc hại làm lệch yêu cầu hợp lệ. Các bộ đo hiện có thiếu kênh tài liệu truy hồi, chưa tách lượt phòng thủ chặn khỏi lượt mô hình tự từ chối và thiếu dữ liệu tiếng Việt. Đồ án đánh giá và phòng chống tiêm nhiễm chỉ thị gián tiếp (IPI) trên tác tử dùng sinh tăng cường truy hồi (RAG) và giao thức ngữ cảnh mô hình (MCP).
+
+Giải pháp gồm testbed mô phỏng trợ lý nội bộ của công ty phân phối thiết bị với dữ liệu tiếng Việt và năm công cụ. Hệ thống có tám nhóm kỹ thuật tấn công, bốn cơ chế phòng thủ và bộ chấm dựa trên vết thực thi. Hệ thống ghi riêng lượt bị chặn bởi phòng thủ, mô hình tự từ chối hoặc khung điều phối (harness).
+
+Bộ chấm đạt tám ca kiểm chứng xây dựng thủ công. Ở biến thể chỉ thị hệ thống baseline và chưa bật phòng thủ, trên sáu nhóm kỹ thuật chung, tỷ lệ tấn công thành công (ASR) đạt 27/540 lượt (5,0\%) qua tài liệu truy hồi. Qua kênh công cụ, ASR đạt 169/1.080 lượt (15,6\%). Phép đo phòng thủ gồm 840 lượt tấn công và 1.661 lượt lành tính hợp lệ. Với mô hình GLM-5.2, khi bật cả bốn cơ chế, không lượt tấn công nào đạt mục tiêu (0/60) nhưng chỉ 73/119 tác vụ lành tính hoàn thành (61,3\%). Khi chỉ bật cơ chế đánh dấu ranh giới, con số này là 109/120 (90,8\%). Mẫu số là số tác vụ lành tính hợp lệ của từng cấu hình.
+
+Đóng góp chính gồm hệ thống đo kiểm chứng được từ bản ghi, phòng thủ cấu hình được và phân tích đánh đổi giữa an toàn và hữu dụng. Kết luận giới hạn trong điều kiện đã đo; chưa có đánh giá với người dùng thực tế.
+
+\vspace{0.5cm}
+\begin{flushright}
+\begin{tabular}{c}
+Sinh viên thực hiện\\
+\textit{(Ký và ghi rõ họ tên)}\\[1cm]
+Kiều Thành Anh
+\end{tabular}
+\end{flushright}

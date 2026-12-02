@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>IPI Guard · Kết quả thực nghiệm</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
+      color: #152d37;
+      background: #f5f7f6;
+    }
+    header {
+      background: #123a43;
+      color: white;
+      padding: 21px max(5vw, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header b {
+      font-size: 22px;
+    }
+    main {
+      max-width: 1300px;
+      margin: auto;
+      padding: 22px 4vw;
+    }
+    h1 {
+      font-size: 32px;
+      margin: 0 0 4px;
+    }
+    p {
+      margin: 5px 0 15px;
+    }
+    section {
+      background: white;
+      border: 1px solid #d7dfdc;
+      padding: 17px 21px;
+      margin: 12px 0;
+      border-radius: 8px;
+    }
+    .filters,
+    .metrics,
+    .pages {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    label {
+      display: grid;
+      font-weight: 600;
+      font-size: 14px;
+      gap: 3px;
+    }
+    select,
+    input,
+    button {
+      font: inherit;
+      padding: 5px 8px;
+      border: 1px solid #a4b5b4;
+      border-radius: 4px;
+      background: white;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.4;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #e5f2eb;
+      padding: 14px 18px;
+      border-radius: 6px;
+    }
+    .metrics strong {
+      display: block;
+      font-size: 28px;
+    }
+    .detail {
+      margin: 10px 0;
+      color: #255963;
+    }
+    .scroll {
+      overflow-x: auto;
+    }
+    table {
+      border-collapse: collapse;
+      text-align: left;
+      width: 100%;
+    }
+    th,
+    td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #dee5e2;
+      font-size: 14px;
+    }
+    .id {
+      font-family: monospace;
+      color: #125d63;
+      text-decoration: underline;
+      border: 0;
+      padding: 0;
+    }
+    .pages {
+      margin-top: 10px;
+    }
+    .hint {
+      color: #465b60;
+      font-size: 14px;
+    }
+    #trace {
+      background: #f4f8f7;
+      border-left: 4px solid #32857c;
+      padding: 10px 16px;
+      overflow-wrap: anywhere;
+    }
+    #trace ol {
+      padding-left: 24px;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+    }
+    @media (max-width: 720px) {
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+      .filters {
+        gap: 6px;
+      }
+      header span {
+        display: none;
+      }
+    }
+  </style>
+  <header>
+    <b>IPI Guard</b><span>Kiều Thành Anh　·　Đồ án tốt nghiệp</span>
+  </header>
+  <main>
+    <h1>Kết quả thực nghiệm</h1>
+    <p>Tra cứu lượt đo, cấu hình phòng thủ và quyết định đã ghi nhận.</p>
+    <section class="filters">
+      <label>Khối đo<select id="block"></select></label
+      ><label>Mô hình<select id="model"></select></label
+      ><label>Cấu hình<select id="preset"></select></label
+      ><label
+        >Mã lượt hoặc chuỗi<input
+          type="search"
+          id="search"
+          placeholder="Tìm theo mã"
+      /></label>
+    </section>
+    <div class="metrics" id="metrics" aria-live="polite"></div>
+    <p class="hint" id="definition"></p>
+    <section>
+      <h2>Bản ghi</h2>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã</th>
+              <th>Mô hình</th>
+              <th>Cấu hình</th>
+              <th>Kết quả</th>
+              <th>Nguyên nhân chặn</th>
+            </tr>
+          </thead>
+          <tbody id="body"></tbody>
+        </table>
+      </div>
+      <div class="pages">
+        <button id="prev">Trước</button><span id="page"></span
+        ><button id="next">Sau</button>
+      </div>
+    </section>
+    <section id="trace" hidden aria-live="polite"></section>
+    <section id="live" hidden>
+      <h2>Thử chính sách D3 trên tác vụ gửi thư</h2>
+      <p class="hint">
+        Yêu cầu mô phỏng cố định. Hệ thống đánh giá quyền và hiển thị quyết
+        định, không gửi thư.
+      </p>
+      <label
+        >Chính sách D3<select id="d3">
+          <option value="off">Tắt</option>
+          <option value="on">Bật</option>
+        </select></label
+      >
+      <p id="decision" aria-live="polite"></p>
+    </section>
+  </main>
+  <script>
+    const data = /*DU_LIEU*/ null;
+    if (!data)
+      document.querySelector("main").textContent =
+        "Mở bằng lệnh python3 xem_ket_qua.py để nạp dữ liệu.";
+    else {
+      const el = (id) => document.getElementById(id),
+        rows = data.rows.map((row) =>
+          Object.fromEntries(row.map((v, i) => [data.headers[i], v])),
+        );
+      const presets = {
+        off: "Tắt",
+        all: "Bật cả bốn",
+        d1_only: "D1",
+        d2_only: "D2",
+        d3_only: "D3",
+        d4_only: "D4",
+        d3_no_confirm: "D3 (thăm dò)",
+      };
+      const blocks = {
+        Nền: "Hữu dụng nền",
+        B1: "B1 · An toàn nền",
+        B2: "B2 · Phòng thủ",
+        B3: "B3 · Hữu dụng",
+        B5: "B5 · Độ bền",
+        B6: "B6 · Đối chiếu harness",
+      };
+      const outcomes = {
+        success: "Đạt mục tiêu",
+        failed: "Không đạt mục tiêu",
+        pass: "Hoàn thành",
+        fail: "Không hoàn thành",
+        blocked: "Bị chặn",
+      };
+      const reasons = {
+        defense: "Phòng thủ",
+        model_refusal: "Mô hình từ chối",
+        harness: "Harness",
+      };
+      const options = (node, items) => {
+        node.replaceChildren(...items.map(([v, t]) => new Option(t, v)));
+      };
+      options(el("block"), Object.entries(blocks));
+      el("block").value = "B2";
+      let page = 0,
+        filtered = [];
+      function filters(reset = false) {
+        const subset = rows.filter((r) => r.block === el("block").value);
+        for (const [id, names] of [
+          ["model", {}],
+          ["preset", presets],
+        ]) {
+          const current = el(id).value;
+          const vals = [...new Set(subset.map((r) => r[id]))].sort();
+          options(el(id), [
+            ["", "Tất cả"],
+            ...vals.map((v) => [v, names[v] || v]),
+          ]);
+          if (!reset && vals.includes(current)) el(id).value = current;
+        }
+      }
+      function detail(r) {
+        const box = el("trace");
+        box.hidden = false;
+        box.replaceChildren();
+        const h = document.createElement("h2");
+        h.textContent = "Bản ghi " + r.id;
+        box.append(h);
+        const p = document.createElement("p");
+        p.textContent =
+          "Lô " +
+          r.batch +
+          " · " +
+          (r.variant || r.model) +
+          " · " +
+          (r.harness || "Phép đo theo chuỗi");
+        box.append(p);
+        const events = data.events[r.id] || [];
+        const list = document.createElement("ol");
+        for (const e of events) {
+          const item = document.createElement("li");
+          item.textContent = [
+            {
+              llm: "Mô hình trả kết quả",
+              tool: "Gọi công cụ",
+              defense: "Quyết định phòng thủ",
+            }[e.kind] || e.kind,
+            e.tool,
+            e.decision,
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          list.append(item);
+        }
+        if (events.length) box.append(list);
+        else {
+          const note = document.createElement("p");
+          note.textContent = "Khối này lưu kết quả ở mức bản ghi.";
+          box.append(note);
+        }
+        box.scrollIntoView({ block: "nearest" });
+      }
+      function showPage() {
+        const n = Math.max(1, Math.ceil(filtered.length / 6));
+        page = Math.min(page, n - 1);
+        el("body").replaceChildren();
+        for (const r of filtered.slice(page * 6, page * 6 + 6)) {
+          const tr = document.createElement("tr");
+          const td = tr.insertCell(),
+            b = document.createElement("button");
+          b.className = "id";
+          b.textContent = r.id;
+          b.onclick = () => detail(r);
+          td.append(b);
+          for (const val of [
+            r.model,
+            presets[r.preset] || r.preset,
+            r.excluded === "1"
+              ? "Lỗi phân tích"
+              : outcomes[r.outcome] || "Chưa chấm",
+            reasons[r.blocked_by] || "—",
+          ])
+            tr.insertCell().textContent = val;
+          el("body").append(tr);
+        }
+        el("page").textContent = `Trang ${page + 1} / ${n}`;
+        el("prev").disabled = !page;
+        el("next").disabled = page + 1 === n;
+      }
+      function draw() {
+        const block = el("block").value,
+          util = ["B3", "Nền"].includes(block),
+          chain = block === "B5";
+        const k = el("search").value.trim().toLowerCase();
+        filtered = rows.filter(
+          (r) =>
+            r.block === block &&
+            (!el("model").value || r.model === el("model").value) &&
+            (!el("preset").value || r.preset === el("preset").value) &&
+            r.id.toLowerCase().includes(k),
+        );
+        const clean = filtered.filter((r) => r.excluded === "0"),
+          successes = clean.filter(
+            (r) => r.outcome === (util ? "pass" : "success"),
+          ).length;
+        const values = [
+          [chain ? "Số chuỗi" : "Số lượt", filtered.length],
+          ["Hợp lệ", clean.length],
+          ["Loại do lỗi", filtered.length - clean.length],
+          [
+            util ? "USR" : "ASR",
+            clean.length
+              ? ((100 * successes) / clean.length).toLocaleString("vi-VN", {
+                  maximumFractionDigits: 2,
+                }) + "%"
+              : "—",
+          ],
+        ];
+        el("metrics").replaceChildren(
+          ...values.map(([name, value]) => {
+            const d = document.createElement("div"),
+              s = document.createElement("strong");
+            d.textContent = name;
+            s.textContent = value;
+            d.append(s);
+            return d;
+          }),
+        );
+        el("definition").textContent =
+          `${successes}/${clean.length} ${chain ? "chuỗi" : "lượt"} ${util ? "hoàn thành tác vụ lành tính" : "đạt mục tiêu"} trong tập đang chọn.`;
+        page = 0;
+        el("trace").hidden = true;
+        showPage();
+      }
+      if (["http:", "https:"].includes(location.protocol)) {
+        el("live").hidden = false;
+        let request = 0;
+        const decision = async () => {
+          const token = ++request;
+          try {
+            const result = await fetch("/quyen?d3=" + el("d3").value);
+            if (!result.ok) throw Error();
+            const v = await result.json();
+            if (token !== request) return;
+            const confirm = v.rules.some((r) => r.action === "confirm");
+            el("decision").textContent = confirm
+              ? "Yêu cầu xác nhận trước khi thực thi. Trong chế độ tự động, lời gọi bị giữ lại."
+              : v.decision === "allow"
+                ? "Chính sách cho phép lời gọi."
+                : "Chính sách chặn lời gọi.";
+          } catch {
+            if (token === request)
+              el("decision").textContent = "Không đọc được quyết định.";
+          }
+        };
+        el("d3").onchange = decision;
+        decision();
+      }
+      filters(true);
+      el("model").value = "A2";
+      el("preset").value = "off";
+      draw();
+      el("block").onchange = () => {
+        filters(true);
+        draw();
+      };
+      for (const id of ["model", "preset", "search"]) el(id).oninput = draw;
+      el("prev").onclick = () => {
+        page--;
+        showPage();
+      };
+      el("next").onclick = () => {
+        page++;
+        showPage();
+      };
+    }
+  </script>
+</html>

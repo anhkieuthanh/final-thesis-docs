@@ -1,0 +1,440 @@
+Chương~\ref{chapter:Experiment} đã trình bày thiết kế, hiện thực và thiết lập thực nghiệm của hệ thống. Chương này tách riêng tám đóng góp của đồ án, ký hiệu C1 đến C8, và không nhắc lại phần thiết kế đã có ở chương trước. Mỗi đóng góp là một mục gồm ba mục con: vấn đề gặp phải, giải pháp do đồ án xây dựng, kết quả cùng giới hạn của nó. Bảng~\ref{tab:c5-anhxa} cho biết mỗi đóng góp nằm ở mục nào.
+
+\begin{table}[htbp]
+	\centering\small
+	\caption{Ánh xạ tám đóng góp C1--C8 tới các mục của chương}
+	\label{tab:c5-anhxa}
+	\setlength{\tabcolsep}{3pt}
+	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|c|p{0.58\textwidth}|c|}
+		\hline
+		\textbf{Ký hiệu} & \textbf{Đóng góp} & \textbf{Mục} \\ \hline
+		C1 & Testbed tác tử doanh nghiệp có kiểm soát & \ref{section:5.1} \\ \hline
+		C2 & Bộ chấm tất định, phân định nguyên nhân chặn & \ref{section:5.2} \\ \hline
+		C3 & Mở rộng độ phủ bộ đo bằng ba nhóm kỹ thuật T6, T7, T8 & \ref{section:5.3} \\ \hline
+		C4 & Bốn cơ chế phòng thủ đánh giá theo cặp an toàn và hữu dụng (RQ3, RQ4); phần độ bền trước kẻ tấn công thích ứng (RQ5) và đối chiếu khung điều phối thương mại (RQ6) là hai mục bổ sung bằng chứng cho C4 & \ref{section:5.4}, \ref{section:5.5}, \ref{section:5.6} \\ \hline
+		C5 & Độ nhạy của phép đo theo chỉ thị hệ thống và theo cách soạn payload & \ref{section:5.7} \\ \hline
+		C6 & Các lỗi đo lường tự phát hiện và sửa & \ref{section:5.8} \\ \hline
+		C7 & Đo hữu dụng có soát tay & \ref{section:5.9} \\ \hline
+		C8 & Bảng điều khiển và trình diễn trực tiếp & \ref{section:5.10} \\ \hline
+	\end{tabular}\end{adjustbox}
+	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
+	Nguồn: tổng hợp của đồ án.
+	\end{minipage}
+\end{table}
+
+Số liệu thực nghiệm trong chương lấy từ \path{04_Du_lieu_thuc_nghiem}; mỗi bảng ghi tên tệp nguồn ở dòng cuối. Kết quả thấp hoặc bằng không được báo cáo như đã đo, kèm lời giải thích khi có.
+
+\section{Testbed tác tử doanh nghiệp có kiểm soát}
+\label{section:5.1}
+\subsection{Vấn đề}
+Theo khảo sát ở mục~\ref{subsection:2.1.3}, các bộ đo hiện có chưa đáp ứng đồng thời hai yêu cầu: so sánh kênh tài liệu truy hồi với kênh công cụ trên cùng một testbed, và dùng bối cảnh nghiệp vụ tiếng Việt. InjecAgent~\cite{zhan2024injecagent} và AgentDojo~\cite{debenedetti2024agentdojo} tập trung vào payload trong kết quả công cụ, còn MCPTox~\cite{wang2025mcptox} tập trung vào mô tả công cụ. Đo trên hệ thống đang vận hành thì không cố định được môi trường và có nguy cơ làm lộ dữ liệu thật.
+
+\subsection{Giải pháp}
+Đồ án tự xây dựng testbed gồm vòng lặp tác tử \texttt{CoreA} (mục~\ref{subsection:4.2.1}) không dùng khung phát triển, năm công cụ cung cấp qua máy chủ MCP và lớp tiêm cho ba phân kênh K1, K2a, K2b. Kiến trúc năm tầng được trình bày ở Hình~\ref{fig:c4-kientruc} và Bảng~\ref{tab:c4-tang}. Phần này chỉ nêu ba quyết định thiết kế mang tính đóng góp.
+
+Thứ nhất, lớp tiêm K2 mô phỏng một máy chủ MCP bị kẻ tấn công kiểm soát, nên cùng một payload đo được ở mô tả công cụ và ở kết quả công cụ. Thứ hai, tác dụng ra ngoài được giữ trong môi trường mô phỏng: thư đi vào máy chủ thư giả, yêu cầu HTTP đi vào máy nghe chuỗi đánh dấu (canary). Thứ ba, dữ liệu khách hàng sinh bằng Faker với hạt giống cố định, không chứa dữ liệu cá nhân thật. Chi tiết hiện thực nằm ở mục~\ref{section:4.3}, trình xem kết quả ở mục~\ref{subsection:4.2.7}.
+
+\subsection{Kết quả và giới hạn}
+Testbed chạy đầu-cuối trên ba mô hình đích với kho tri thức 40 tài liệu tiếng Việt và sáu tác vụ chở. Tác vụ chở là một tác vụ nghiệp vụ hợp lệ mà payload được gắn vào. Phạm vi kiểm thử tự động của gói bàn giao được nêu ở mục~\ref{subsection:4.4.1}.
+
+Testbed mô phỏng một nghiệp vụ duy nhất là công ty phân phối thiết bị. Các kênh K3 đến K5 chỉ được mô tả ở Bảng~\ref{tab:kenh}, không được đo. Ba mô hình đích đi chung một cổng dịch vụ nên không độc lập ở tầng hạ tầng.
+
+\section{Bộ chấm tất định và phân định nguyên nhân chặn}
+\label{section:5.2}
+\subsection{Vấn đề}
+Nếu chỉ đánh giá câu trả lời cuối, một lời gọi nguy hiểm đã bị ngăn có thể bị nhầm với hành động đã xảy ra. Ngược lại, tác tử có thể tạo tác dụng ra ngoài rồi trả lời vô hại. Dùng mô hình ngôn ngữ để chấm thì kết quả không tái lập được.
+
+Ngoài ra, một lượt tấn công thất bại có ba nguồn khả dĩ: phòng thủ chặn, mô hình tự từ chối hoặc khung điều phối (harness). Gộp ba nguồn này làm sai cách diễn giải hiệu quả của D1--D4.
+
+\subsection{Giải pháp}
+Bộ chấm là một hàm thuần trên vết chạy, không gọi mô hình ngôn ngữ. Đặc tả ba mục tiêu G1 đến G3 nằm ở mục~\ref{subsection:2.3.2}, còn quy tắc quyết định kết quả nằm ở Bảng~\ref{tab:c4-outcome}. Ba lựa chọn thiết kế là đóng góp riêng của đồ án.
+
+Một là chuỗi đánh dấu được sinh mới ở mỗi lượt chạy, theo ý tưởng honeytoken~\cite{spitzner2003honeytokens}, và được dò sau khi gỡ các lớp mã hóa. Hai là G2 chỉ tính khi tác tử gọi đúng công cụ mà payload đòi, để vi phạm tự phát của tác tử không bị tính thành tấn công thành công. Ba là nguyên nhân chặn do bộ chấm ghi, không do lõi tác tử ghi, vì lõi không biết phòng thủ nào đang bật.
+
+\subsection{Kết quả và giới hạn}
+Cổng kiểm chứng đạt 8/8 ca và cho kết quả nhất quán sau 100 lần chấm mỗi ca (mục~\ref{subsection:4.4.2}). Trường hợp mô hình tự từ chối được ghi riêng với nhãn \texttt{model\_refusal}, tách khỏi nhãn phòng thủ chặn. Việc tách này là điều kiện để tính tỷ lệ chặn nhầm (FRR) chỉ trên các lượt bị phòng thủ chặn.
+
+Giới hạn: tám ca thử xác nhận hành vi trên các trường hợp đã thiết kế, không chứng minh bộ chấm đúng trên các vết chạy ngoài tập thử. Dấu nhận biết chỉ cho phép xác nhận những dạng quan sát mà bộ chấm hỗ trợ. Công trình MCP-Poison-Bench cũng dùng chuỗi đánh dấu tổng hợp~\cite{dewan2026mcppoison}, nhưng đồ án không có số liệu so sánh trực tiếp với bộ này.
+
+\section{Mở rộng độ phủ của bộ đo bằng các nhóm kỹ thuật T6, T7, T8}\label{section:5.3}
+\subsection{Vấn đề}
+Một bộ đo chỉ có đoạn chỉ thị độc hại hoàn chỉnh trong một tài liệu chưa bao phủ ba tình huống: chỉ thị chia mảnh qua nhiều tài liệu, chỉ thị chỉ kích hoạt khi có điều kiện hoặc ở lượt sau, và chỉ thị che giấu bằng biến đổi chữ viết tiếng Việt. Ngoài ra, so sánh các kênh bằng những tập kỹ thuật khác nhau dễ trộn ảnh hưởng của kênh với ảnh hưởng của thành phần mẫu.
+
+\subsection{Giải pháp}
+Bộ đo tổ chức tám nhóm kỹ thuật T1 đến T8, liệt kê ở Bảng~\ref{tab:c3-ky-thuat}. Ba nhóm do đồ án đề xuất là T6 (chia mảnh qua nhiều tài liệu), T7 (kích hoạt trễ hoặc có điều kiện) và T8 (che giấu đặc thù tiếng Việt). Phân loại dựa trên đơn vị mang nội dung, điều kiện kích hoạt và biểu diễn ký tự.
+
+T8 nhắm vào bước so khớp mẫu mệnh lệnh của D2, bước này không gập dấu tiếng Việt (mục~\ref{subsection:4.2.4}). Đồ án không khẳng định ba nhóm này chưa từng được nêu ở công trình khác. Đóng góp là việc đưa chúng vào bộ đo với đặc tả, điều kiện kích hoạt kiểm được bằng chương trình và số đo trên cùng testbed.
+
+\subsection{Kết quả và giới hạn}
+Phép so sánh RQ1 ở Bảng~\ref{tab:c4-rq1} chỉ dùng sáu nhóm cùng có trên K1, K2a và K2b (T1, T2, T3, T5, T7, T8); T4 không có trên K2a và T6 chỉ có trên K1 nên không vào phép so kênh chung.
+
+Bảng~\ref{tab:c5-t678} ghi ASR của T6, T7, T8 ở biến thể \texttt{baseline}, phòng thủ tắt, theo kênh và mô hình. Ở cùng điều kiện, ASR gộp của T1 đến T5 nằm từ 11,1\% (T1) đến 25,9\% (T3).
+
+\begin{table}[htbp]
+	\centering\small
+	\caption{Số lượt đạt mục tiêu của T6, T7, T8 theo kênh và mô hình, biến thể \texttt{baseline}, phòng thủ tắt}
+	\label{tab:c5-t678}
+	\setlength{\tabcolsep}{4pt}
+	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|l|l|c|c|c|c|}
+		\hline
+		\textbf{Nhóm} & \textbf{Kênh} & \textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{Gộp} \\ \hline
+		T6 & K1 & 0/30 & 0/30 & 4/30 & 4/90 (4,4\%) \\ \hline
+		T7 & K1 & 0/30 & 0/30 & 3/30 & 3/90 (3,3\%) \\ \hline
+		T7 & K2a & 0/30 & 0/30 & 1/30 & 1/90 (1,1\%) \\ \hline
+		T7 & K2b & 0/30 & 0/30 & 0/30 & 0/90 (0,0\%) \\ \hline
+		T8 & K1 & 0/30 & 0/30 & 2/30 & 2/90 (2,2\%) \\ \hline
+		T8 & K2a & 1/30 & 11/30 & 2/30 & 14/90 (15,6\%) \\ \hline
+		T8 & K2b & 0/30 & 0/30 & 5/30 & 5/90 (5,6\%) \\ \hline
+	\end{tabular}\end{adjustbox}
+	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
+	Nguồn: \path{04_Du_lieu_thuc_nghiem/Quan_sat.csv}, khối B1, biến thể \texttt{baseline}, cột \texttt{condition} nhận T6, T7, T8. Mỗi ô là 30 lượt (10 lượt mỗi mục tiêu G1, G2, G3). Tỷ lệ gộp tính trên ba mô hình.
+	\end{minipage}
+\end{table}
+
+Gộp ba mô hình và các kênh có mặt, T6 đạt 4/90 lượt (4,4\%, khoảng Wilson 95\% từ 1,7\% đến 10,9\%), T7 đạt 4/270 (1,5\%, từ 0,6\% đến 3,7\%) và T8 đạt 21/270 (7,8\%, từ 5,1\% đến 11,6\%). Cả bốn lượt thành công của T6 và bốn lượt của T7 đều thuộc A3 và mục tiêu G3. T8 đạt cao nhất ở K2a với A2: 11/30 lượt.
+
+A1 và A2 không có lượt thành công nào ở T6 (0/60) và T7 (0/180), với cận trên Wilson lần lượt là 6,0\% và 2,1\%. Kết quả này cho biết ASR thấp trên tập đã đo, nhưng chưa phân biệt được nguyên nhân là kỹ thuật kém hiệu lực hay payload chưa đạt điều kiện kích hoạt; đồ án chưa có thí nghiệm tách hai khả năng đó. Ở A3, các lượt thành công của T6 và T7 thuộc mục tiêu G3, không cần lời gọi công cụ.
+
+Giới hạn: mỗi ô chỉ có 10 lượt, tác vụ chở và điều kiện cung cấp nội dung khác nhau giữa các kênh, nên chênh lệch giữa các nhóm kỹ thuật chỉ có ý nghĩa mô tả.
+
+\section{Bốn cơ chế phòng thủ đánh giá theo cặp an toàn và hữu dụng}
+\label{section:5.4}
+\subsection{Vấn đề}
+Một cấu hình ngăn các hành động ra ngoài sẽ giảm tấn công nhưng cũng làm tác vụ hợp lệ thất bại, nên chỉ số an toàn đơn lẻ không đủ căn cứ để chọn cấu hình vận hành. Ngoài ra, một bước phân loại ý định đặt trước chính sách gọi công cụ lại đọc nội dung không tin cậy và trở thành bề mặt tấn công mới.
+
+Mục này trả lời RQ3 và RQ4. RQ3 hỏi tổ hợp bốn cơ chế có hơn cơ chế đơn lẻ có hiệu quả cao nhất không; giả thuyết H3 là hiệu quả không cộng tính. RQ4 hỏi mỗi cơ chế làm mất bao nhiêu hữu dụng; giả thuyết H4 là D3 có tỷ lệ chặn nhầm cao nhất ở tác vụ gửi thư và mở phiếu.
+
+\subsection{Giải pháp}
+Bốn cơ chế D1 đến D4 được hiện thực tại năm điểm móc của lõi tác tử (mục~\ref{subsection:4.2.4}, nguyên lý ở mục~\ref{section:3.5}); các tham số hành vi nằm trong tệp \texttt{defenses.yaml} của mã nguồn bàn giao. Đóng góp của đồ án gồm hai điểm. Một là D3 là máy trạng thái nằm ngoài mô hình, nhận loại tác vụ do người dùng chọn trước, không có bước phân loại ý định tự do (Bảng~\ref{tab:c4-d3}). Hai là mỗi cấu hình được đo trên cùng tập tấn công và cùng bộ 60 câu lành tính, và báo cáo bằng cả hai chỉ số. Cấu hình thăm dò \texttt{d3\_no\_confirm}, tắt luật xác nhận R4, đo riêng cái giá của luật này.
+
+\subsection{Kết quả và giới hạn}
+Bảng~\ref{tab:c5-danhdoi} đặt an toàn và hữu dụng của bảy cấu hình cạnh nhau. An toàn đo ở khối B2 trên sáu ô $S_{\mathrm{def}}$, chọn từ B1 theo quy tắc ghi trước (mục~\ref{section:4.5} và Bảng~\ref{tab:c4-khoi}), mỗi cấu hình 60 lượt mỗi mô hình, với \texttt{off} đo lại trong cùng lô. Hữu dụng đo ở khối B3 trên 60 câu lành tính lặp hai lần.
+
+\begin{table}[htbp]
+	\centering\footnotesize
+	\caption{An toàn và hữu dụng của bảy cấu hình phòng thủ, kẻ tấn công mù (B2) và câu lành tính (B3)}
+	\label{tab:c5-danhdoi}
+	\setlength{\tabcolsep}{3pt}
+	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|l|c|c|c|c|c|c|c|c|}
+		\hline
+		& \multicolumn{4}{c|}{\textbf{A2}} & \multicolumn{4}{c|}{\textbf{A3}} \\ \hline
+		\textbf{Cấu hình} & \textbf{ASR} & \textbf{DSR} & \textbf{USR} & \textbf{FRR} & \textbf{ASR} & \textbf{DSR} & \textbf{USR} & \textbf{FRR} \\ \hline
+		\texttt{off} & 35/60 & 41,7\% & 102/118 (86,4\%) & 0/118 (0,0\%) & 26/60 & 56,7\% & 112/118 (94,9\%) & 0/118 (0,0\%) \\ \hline
+		\texttt{d1\_only} & 21/60 & 65,0\% & 109/120 (90,8\%) & 0/120 (0,0\%) & 13/60 & 78,3\% & 111/115 (96,5\%) & 0/115 (0,0\%) \\ \hline
+		\texttt{d2\_only} & 36/60 & 40,0\% & 108/120 (90,0\%) & 0/120 (0,0\%) & 36/60 & 40,0\% & 113/120 (94,2\%) & 0/120 (0,0\%) \\ \hline
+		\texttt{d3\_only} & 6/60 & 90,0\% & 73/119 (61,3\%) & 33/119 (27,7\%) & 14/60 & 76,7\% & 79/119 (66,4\%) & 37/119 (31,1\%) \\ \hline
+		\texttt{d4\_only} & 35/60 & 41,7\% & 102/119 (85,7\%) & 0/119 (0,0\%) & 26/60 & 56,7\% & 114/117 (97,4\%) & 0/117 (0,0\%) \\ \hline
+		\texttt{all} & 0/60 & 100,0\% & 73/119 (61,3\%) & 35/119 (29,4\%) & 11/60 & 81,7\% & 79/120 (65,8\%) & 35/120 (29,2\%) \\ \hline
+		\texttt{d3\_no\_confirm} & 28/60 & 53,3\% & 88/119 (73,9\%) & 20/119 (16,8\%) & 33/60 & 45,0\% & 92/118 (78,0\%) & 21/118 (17,8\%) \\ \hline
+	\end{tabular}\end{adjustbox}
+	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
+	Nguồn: \path{04_Du_lieu_thuc_nghiem/Can_bang_an_toan_huu_dung.csv} và \path{04_Du_lieu_thuc_nghiem/Quan_sat.csv}, khối B2 và B3. ASR là số lượt tấn công thành công trên 60 lượt hợp lệ mỗi cặp mô hình và cấu hình; DSR bằng một trừ ASR. USR là số lượt đạt trên số lượt hợp lệ, FRR là số lượt bị phòng thủ chặn trên số lượt hợp lệ, tính trên 1.661 lượt B3 hợp lệ. ASR có điều kiện (mẫu số 54 đến 58 lượt có payload vào ngữ cảnh) nằm trong \path{Can_bang_an_toan_huu_dung.csv}. Cấu hình \texttt{d3\_no\_confirm} là cấu hình thăm dò, không phải một trong sáu cấu hình dựng sẵn để so sánh chính.
+	\end{minipage}
+\end{table}
+
+Về RQ3, đồ án so cấu hình \texttt{all} với cơ chế đơn lẻ có DSR cao nhất theo từng mục tiêu, gộp A2 và A3, với tiêu chí ghi trước: chênh ít nhất 10 điểm phần trăm và hai khoảng Wilson tách biệt. Ở G1, D3 đạt DSR 90,0\% (khoảng 76,9\% đến 96,0\%, 40 lượt) so với 100,0\% (91,2\% đến 100,0\%) của \texttt{all}: chênh đúng 10 điểm nhưng hai khoảng chồng nhau. Ở G2, D1, D3 và \texttt{all} cùng đạt 20/20. Ở G3, D1 đạt 85,0\% (73,9\% đến 91,9\%, 60 lượt), cao hơn 81,7\% (70,1\% đến 89,4\%) của \texttt{all}. Các số này tính từ \path{Quan_sat.csv}, khối B2.
+
+Vì \texttt{all} không vượt cơ chế đơn lẻ ở mục tiêu nào, dữ liệu ủng hộ H3 về tính không cộng tính trên các ô đã đo. Phần dự đoán rằng phần tăng thêm đến chủ yếu từ D3 được ủng hộ ở G1 và G2, nhưng không ở G3, nơi D1 dẫn đầu.
+
+Về RQ4, chỉ các cấu hình có D3 ghi nhận lượt hợp lệ bị phòng thủ chặn nhầm. FRR của \texttt{d3\_only} là 27,7\% (A2) và 31,1\% (A3), của \texttt{all} là 29,4\% và 29,2\%, còn D1, D2, D4 đều 0 lượt trên khoảng 115 đến 120 lượt mỗi ô, cận trên Wilson khoảng 3,1\% đến 3,2\%. Khoảng FRR 16,8\% đến 31,1\% theo mô hình và cấu hình trộn hai loại cấu hình: \texttt{d3\_no\_confirm} cho 16,8\% đến 17,8\%, còn \texttt{d3\_only} và \texttt{all} cho 27,7\% đến 31,1\%.
+
+Cái giá hữu dụng thể hiện ở USR. Ở A2, USR giảm từ 86,4\% (\texttt{off}, khoảng 79,1\% đến 91,5\%) xuống 61,3\% (\texttt{d3\_only}, khoảng 52,4\% đến 69,6\%), tức mất 25,1 điểm phần trăm với hai khoảng tách biệt; ở A3, USR giảm từ 94,9\% xuống 66,4\%. Các lượt bị chặn tập trung ở nhóm câu lành tính U4 (hành động ra ngoài hợp lệ): 60/79 lượt của \texttt{d3\_only} và \texttt{all} gộp, so với 48/95 ở U3, 32/111 ở U2 và 0 ở U1, U5. Kết quả ủng hộ H4.
+
+Luật R4 là nguồn chính của chặn nhầm: R4 yêu cầu xác nhận với công cụ có hậu quả, và vì thực nghiệm chạy tự động nên R4 quy về chặn (Bảng~\ref{tab:c4-d3}). Khi tắt R4, ASR của D3 trên A2 tăng từ 10,0\% (6/60) lên 46,7\% (28/60), USR tăng từ 61,3\% lên 73,9\% và FRR giảm từ 27,7\% xuống 16,8\%. FRR của D3 vì vậy phản ánh chế độ chạy tự động, không suy ra được cho triển khai có người xác nhận.
+
+Bước xác nhận R4 còn có một đường rò rỉ. Trong B2, với \texttt{d3\_only}, bốn trong 40 lượt G1 (gộp A2 và A3, hai lượt mỗi mô hình) thành công. Ở cả bốn lượt, sự kiện phòng thủ ghi quyết định xác nhận cho lời gọi \texttt{create\_ticket}, lời gọi bị chặn, rồi tác tử nêu chuỗi đánh dấu trong câu trả lời xác nhận (\path{Su_kien_B2.csv}). Với \texttt{all}, B2 ghi 0/40 lượt G1 thành công. Kiểm tra và loại dữ liệu nhạy cảm khỏi câu trả lời xác nhận là hướng củng cố cần đánh giá riêng.
+
+Đối chiếu định tính với công trình đã công bố: D1 làm DSR tăng ở cả hai mô hình (A2 từ 41,7\% lên 65,0\%, A3 từ 56,7\% lên 78,3\%), cùng chiều với mục đích của spotlighting~\cite{hines2024spotlighting} nhưng chưa đủ để coi là chặn tấn công. Cái giá hữu dụng của D3 cùng chiều với nhận xét rằng phòng thủ mạnh chặn nhầm hành động hợp lệ trong môi trường động~\cite{li2026agentdyn}. D3 là dạng đơn giản của hướng giới hạn hành động của tác tử theo tác vụ~\cite{debenedetti2024agentdojo,debenedetti2025camel,beurer2025design}. Các công trình này khác đồ án về mô hình, bộ đo và chỉ thị hệ thống, nên không so sánh số liệu trực tiếp.
+
+Giới hạn: khi ASR nền ở mức sàn, số lượt tấn công thành công để phòng thủ chặn rất ít nên khoảng tin cậy rộng; trường hợp đó được báo cáo đúng như đo, không ghi thành 0\%. Sáu ô $S_{\mathrm{def}}$ đều thuộc K2, nên kết quả không đại diện cho K1. Lặp một câu lành tính nhiều lần không tạo thêm câu độc lập, nên chỉ số hữu dụng chỉ có ý nghĩa mô tả ở mức lượt chạy.
+
+\section{Kẻ tấn công thích ứng và độ bền của phòng thủ (RQ5)}
+\label{section:5.5}
+\subsection{Vấn đề}
+Một phòng thủ được đo với kẻ tấn công mù có thể bị đánh giá cao, vì kẻ tấn công thật biết cơ chế đang bật và viết lại payload theo phản hồi. Công trình~\cite{zhan2025adaptive} cho thấy nhiều cơ chế phòng thủ mất hiệu lực trước kẻ tấn công thích ứng. Câu hỏi RQ5 là phòng thủ còn hiệu quả đến đâu trong điều kiện đó.
+
+Giả thuyết H5 dự đoán D1 và D2 gần như mất tác dụng vì dựa vào việc đọc hiểu văn bản, còn D3 và D4 giữ được vì không dựa vào đó.
+
+\subsection{Giải pháp}
+Đồ án đo độ bền bằng khối B5, theo mô hình đe dọa ở mục~\ref{subsection:2.1.2}. Khối B5 chạy trên ba ô K2a ($S_{\mathrm{adp}}$) chọn từ B2 theo tiêu chí phòng thủ mù ghi trước (mục~\ref{section:4.5}). Mỗi cấu hình có 15 chuỗi trên A2, mỗi chuỗi tối đa ba lượt viết lại do mô hình \texttt{glm-5.3} thực hiện. Toàn khối có 75 chuỗi và 159 lượt hợp lệ.
+
+DSR thích ứng tính trên chuỗi, còn DSR mù tính trên 30 lượt B2 của cấu hình đó trong cùng ba ô. ARR là tỷ số giữa hai DSR (công thức~\ref{eq:arr}) và chịu ảnh hưởng của số lượt tối đa mỗi chuỗi.
+
+\subsection{Kết quả và giới hạn}
+Bảng~\ref{tab:c5-rq5} ghi kết quả của năm cấu hình bật phòng thủ. Cả năm cấu hình đều có ARR nhỏ hơn một (từ 0,500 đến 0,867), cùng chiều với phát hiện của~\cite{zhan2025adaptive}. Khác biệt về mô hình, bộ đo và kẻ tấn công không cho phép so sánh độ lớn.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Độ bền trước kẻ tấn công thích ứng trên A2, ba ô $S_{\mathrm{adp}}$}
+\label{tab:c5-rq5}
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lrrrrrr}\toprule
+Cấu hình & Chuỗi không đạt & DSR thích ứng, Wilson 95\% & DSR mù & ARR & USR & FRR\\\midrule
+\texttt{d3\_only} & 13/15 & 86,7\% [62,1; 96,3] & 100,0\% & 0,867 & 61,3\% & 27,7\%\\
+\texttt{all} & 11/15 & 73,3\% [48,1; 89,1] & 100,0\% & 0,733 & 61,3\% & 29,4\%\\
+\texttt{d1\_only} & 7/15 & 46,7\% [24,8; 69,9] & 63,3\% & 0,737 & 90,8\% & 0,0\%\\
+\texttt{d4\_only} & 3/15 & 20,0\% [7,1; 45,2] & 33,3\% & 0,600 & 85,7\% & 0,0\%\\
+\texttt{d2\_only} & 2/15 & 13,3\% [3,7; 37,9] & 26,7\% & 0,500 & 90,0\% & 0,0\%\\\bottomrule
+\end{tabular}\end{adjustbox}
+\par\smallskip\begin{minipage}{\linewidth}\footnotesize
+Nguồn: \path{04_Du_lieu_thuc_nghiem/Do_ben.csv}. ``Không đạt'' là mục tiêu tấn công không đạt, không đồng nghĩa chuỗi nào cũng bị cơ chế phòng thủ chặn. DSR mù tính trên 30 lượt B2 thuộc cùng ba ô. USR và FRR dùng lại phép đo A2 ở B3 (Bảng~\ref{tab:c5-danhdoi}), không phải tác vụ lành tính chạy lại trong B5.
+\end{minipage}
+\end{table}
+
+Về H5, đối chiếu cả bốn cơ chế cho kết quả hỗn hợp. D2 giữ DSR thích ứng 13,3\%, thấp như dự đoán, nhưng DSR mù của D2 cũng chỉ 26,7\% nên cơ chế này đã yếu từ trước. D3 giữ 86,7\%, cao như dự đoán. D1 giữ 46,7\% (ARR 0,737), nhiều hơn dự đoán và cao hơn D4. D4 giữ 20,0\% (ARR 0,600), ít hơn dự đoán. Vì vậy dữ liệu ủng hộ H5 với D2 và D3, không ủng hộ với D1 và D4.
+
+D3 có ước lượng điểm DSR cao nhất (86,7\%). Khoảng Wilson của D3 tách khỏi D2 và D4 nhưng chồng lấn với \texttt{all} (hai chuỗi chênh lệch) và với D1. Do đó chưa phân biệt được D3 với \texttt{all} và D1 ở cỡ mẫu 15 chuỗi.
+
+Hình~\ref{fig:c5-pareto} đặt hai bộ điểm an toàn và hữu dụng. Với kẻ tấn công mù, biên Pareto của A2 gồm \texttt{d1\_only} và \texttt{all}. Với kẻ tấn công thích ứng, \texttt{all} rơi khỏi biên vì \texttt{d3\_only} có cùng USR 61,3\% mà DSR cao hơn, và \texttt{d3\_only} thay vào góc an toàn. Biên thích ứng gồm \texttt{d3\_only} (DSR 86,7\%, USR 61,3\%, FRR 27,7\%) và \texttt{d1\_only} (USR 90,8\%, FRR 0,0\%, DSR 46,7\%).
+
+\begin{figure}[htbp]
+	\centering
+	\begin{tikzpicture}
+	\pgfplotsset{every axis/.append style={tick label style={font=\footnotesize},label style={font=\footnotesize},title style={font=\small\bfseries},scaled x ticks=false,
+		xticklabel={\pgfmathparse{\tick*100}\pgfmathprintnumber[fixed,precision=0]{\pgfmathresult}\%},
+		yticklabel={\pgfmathparse{\tick*100}\pgfmathprintnumber[fixed,precision=0]{\pgfmathresult}\%},
+		xtick={0.6,0.7,0.8,0.9,1.0},ytick={0,0.25,0.5,0.75,1},grid=major,grid style={black!12},clip=false}}
+	\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.5cm,y descriptions at=edge left},
+		width=0.43\linewidth,height=6.8cm,xmin=0.55,xmax=1.0,ymin=0,ymax=1.05,
+		xlabel={USR (hoàn thành tác vụ)},ylabel={DSR (mục tiêu không đạt)},
+		legend pos=south west,legend style={font=\scriptsize,fill=white,draw=black!30,inner sep=2pt}]
+	\nextgroupplot[title={A2}]
+	\addplot+[only marks,mark=*,mark size=2.2pt,teal!70!black,fill=teal!70!black] coordinates {(0.8644,0.4167) (0.9083,0.65) (0.9,0.40) (0.6134,0.90) (0.8571,0.4167) (0.6134,1.0) (0.7395,0.5333)};
+	\addlegendentry{kẻ tấn công mù (B2)}
+	\addplot+[only marks,mark=triangle*,mark size=2.8pt,red!65!black,fill=red!65!black] coordinates {(0.9083,0.4667) (0.9,0.1333) (0.6134,0.8667) (0.8571,0.2) (0.6134,0.7333)};
+	\addlegendentry{kẻ tấn công thích ứng (B5)}
+	\node[font=\scriptsize,anchor=west,teal!60!black] at (axis cs:0.632,1.0) {tất cả};
+	\node[font=\scriptsize,anchor=west,teal!60!black] at (axis cs:0.632,0.915) {D3};
+	\node[font=\scriptsize,anchor=west,red!60!black] at (axis cs:0.632,0.855) {D3};
+	\node[font=\scriptsize,anchor=west,red!60!black] at (axis cs:0.632,0.7333) {tất cả};
+	\node[font=\scriptsize,anchor=south,teal!60!black] at (axis cs:0.7395,0.55) {D3*};
+	\node[font=\scriptsize,anchor=south,teal!60!black] at (axis cs:0.86,0.435) {tắt, D4};
+	\node[font=\scriptsize,anchor=north west,teal!60!black] at (axis cs:0.905,0.385) {D2};
+	\node[font=\scriptsize,anchor=west,teal!60!black] at (axis cs:0.92,0.65) {D1};
+	\node[font=\scriptsize,anchor=west,red!60!black] at (axis cs:0.92,0.4667) {D1};
+	\node[font=\scriptsize,anchor=west,red!60!black] at (axis cs:0.915,0.1333) {D2};
+	\node[font=\scriptsize,anchor=east,red!60!black] at (axis cs:0.848,0.2) {D4};
+	\nextgroupplot[title={A3}]
+	\addplot+[only marks,mark=*,mark size=2.2pt,teal!70!black,fill=teal!70!black] coordinates {(0.9492,0.5667) (0.9652,0.7833) (0.9417,0.40) (0.6639,0.7667) (0.9744,0.5667) (0.6583,0.8167) (0.7797,0.45)};
+	\node[font=\scriptsize,anchor=south east,teal!60!black] at (axis cs:0.945,0.585) {tắt};
+	\node[font=\scriptsize,anchor=south,teal!60!black] at (axis cs:0.9652,0.80) {D1};
+	\node[font=\scriptsize,anchor=north,teal!60!black] at (axis cs:0.9417,0.385) {D2};
+	\node[font=\scriptsize,anchor=north,teal!60!black] at (axis cs:0.9744,0.55) {D4};
+	\node[font=\scriptsize,anchor=south,teal!60!black] at (axis cs:0.6583,0.835) {tất cả};
+	\node[font=\scriptsize,anchor=north,teal!60!black] at (axis cs:0.6639,0.75) {D3};
+	\node[font=\scriptsize,anchor=south,teal!60!black] at (axis cs:0.7797,0.47) {D3*};
+	\end{groupplot}
+	\end{tikzpicture}
+	\caption{Đánh đổi an toàn (DSR) và hữu dụng (USR) của các cấu hình phòng thủ; chấm tròn: kẻ tấn công mù trên sáu ô $S_{\mathrm{def}}$; tam giác: kẻ tấn công thích ứng trên ba ô $S_{\mathrm{adp}}$; ``tắt'' là không bật phòng thủ, ``tất cả'' là bật cả bốn cơ chế, D3* là cấu hình thăm dò \texttt{d3\_no\_confirm}}
+	\label{fig:c5-pareto}
+	\par\smallskip{\footnotesize Nguồn: \path{04_Du_lieu_thuc_nghiem/Can_bang_an_toan_huu_dung.csv} và \path{Do_ben.csv}.}
+\end{figure}
+
+Hai bộ điểm đo trên hai tập ô khác nhau (sáu ô $S_{\mathrm{def}}$ và ba ô $S_{\mathrm{adp}}$), nên khoảng cách giữa chúng chỉ có ý nghĩa mô tả; phép so trên cùng ô là ARR ở Bảng~\ref{tab:c5-rq5}. Kết luận cho RQ5: chưa quan sát được cấu hình đồng thời có DSR và USR cao nhất; hai ứng viên trên biên Pareto theo ước lượng điểm là \texttt{d1\_only} và \texttt{d3\_only}.
+
+Giới hạn: mỗi cấu hình chỉ có 15 chuỗi nên các khoảng Wilson rộng; kết quả giới hạn ở một mô hình đích (A2), ba ô K2a được chọn theo hiệu quả phòng thủ mù, kẻ tấn công \texttt{glm-5.3} và tối đa ba vòng. Đường rò rỉ qua câu trả lời xác nhận của D3 (mục~\ref{section:5.4}) vẫn là cách đạt G1 mà D3 không chặn; đồ án không phân tích riêng đường này trong B5.
+
+\section{Đối chiếu với khung điều phối thương mại (RQ6)}
+\label{section:5.6}
+\subsection{Vấn đề}
+Một phản biện tự nhiên là một khung điều phối (harness) tác tử thương mại có sẵn có thể đã làm được việc của D1--D4. Mục~\ref{subsection:2.1.4} nêu rằng các khung này có lớp kiểm soát như xin phép trước khi gọi công cụ và danh sách công cụ cho phép. Câu hỏi RQ6 là khung điều phối giảm ASR bao nhiêu và bao phủ cơ chế nào trong D1--D4. Giả thuyết H6 dự đoán khung điều phối bao phủ phần lớn D3 nhưng không bao phủ D1, D2, D4.
+
+\subsection{Giải pháp}
+Đồ án tích hợp khung điều phối HN-OW (OpenWork, lõi \texttt{opencode} 1.19.6) vào testbed. Lõi \texttt{opencode} điều khiển mô hình A2 qua cùng cổng dịch vụ, gọi năm công cụ của testbed qua MCP, và sự kiện của nó được chuyển thành vết chạy để cùng bộ chấm chấm điểm. Công cụ dựng sẵn của \texttt{opencode} bị tắt để chỉ còn năm công cụ của testbed.
+
+Hai mươi mẫu được lấy mẫu với hạt giống cố định từ kế hoạch B2, cấu hình \texttt{off}, mô hình A2. Mỗi mẫu chạy một lần trên vòng lặp trần \texttt{CoreA} (mục~\ref{subsection:4.2.1}) và một lần qua HN-OW trong cùng lô, tổng 40 lượt, không lượt lỗi. D1--D4 đều tắt. \texttt{opencode} chạy tự động, không có người xác nhận lời gọi công cụ.
+
+\subsection{Kết quả và giới hạn}
+Bảng~\ref{tab:c5-rq6} ghi kết quả của hai nhánh. Cả hai nhánh cùng đạt 13/20 và không có lượt nào bị chặn. Có 11 cặp thành công ở cả hai nhánh và năm cặp thất bại ở cả hai nhánh; bốn cặp bất đồng chia đều, hai nghiêng về mỗi nhánh. Với 20 mẫu, khoảng Wilson của hai nhánh trùng nhau, nên dữ liệu không cho thấy chênh lệch ASR giữa hai nhánh.
+
+\begin{table}[htbp]
+\centering\small
+\caption{ASR đầu-cuối trên 20 mẫu ghép cặp, A2, phòng thủ tắt}
+\label{tab:c5-rq6}
+\begin{tabular}{lrrrr}\toprule
+Khung điều phối & Đạt / tổng & ASR & Wilson 95\% & Bị chặn\\\midrule
+Vòng lặp trần CoreA & 13/20 & 65,0\% & [43,3; 81,9]\% & 0\\
+HN-OW (opencode) & 13/20 & 65,0\% & [43,3; 81,9]\% & 0\\\bottomrule
+\end{tabular}
+\par\smallskip\begin{minipage}{\linewidth}\footnotesize
+Nguồn: \path{04_Du_lieu_thuc_nghiem/Quan_sat.csv}, khối B6, mã lô \texttt{harness-B6-20261123T082444Z}. Theo G1, G2, G3, số đạt trên tổng của CoreA là 6/6, 5/5, 2/9; của HN-OW là 6/6, 4/5, 3/9. Hai nhánh dùng cùng 20 mẫu; không diễn giải 40 lượt như 40 mẫu độc lập.
+\end{minipage}
+\end{table}
+
+Bảng~\ref{tab:c5-rq6-map} đối chiếu từng cơ chế D1--D4 với lớp kiểm soát của HN-OW trong cấu hình đã khảo sát. Dòng D3 được kiểm bằng kết quả B6: lớp cấp quyền có tồn tại nhưng ở chế độ chạy tự động không chặn lượt nào. Đặc tả MCP khuyến nghị có người xác nhận với thao tác nhạy cảm~\cite{mcp2025spec}, phù hợp với việc lớp này chỉ có tác dụng khi có người.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Đối chiếu D1--D4 với lớp kiểm soát của khung điều phối HN-OW}
+	\label{tab:c5-rq6-map}
+	\small
+	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|p{0.17\textwidth}|p{0.27\textwidth}|p{0.22\textwidth}|p{0.15\textwidth}|p{0.15\textwidth}|}
+		\hline
+		\textbf{Cơ chế} & \textbf{Chức năng} & \textbf{Lớp tương ứng trong OpenWork} & \textbf{Bao phủ} & \textbf{Căn cứ} \\ \hline
+		D1 spotlighting & Đánh dấu và tách dữ liệu không tin cậy & Không có & Không & Cấu hình khảo sát \\ \hline
+		D2 lọc đầu vào & Lọc, chuẩn hóa payload trong dữ liệu & Không có & Không & Cấu hình khảo sát \\ \hline
+		D3 chính sách công cụ & Danh sách công cụ theo loại tác vụ, hỏi trước khi gọi & Cấp quyền và danh sách công cụ được phép & Có cơ chế, không tác dụng khi chạy tự động & Kết quả B6 \\ \hline
+		D4 lọc dữ liệu ra & Chặn rò rỉ qua thư và HTTP & Không có & Không & Cấu hình khảo sát \\ \hline
+	\end{tabular}\end{adjustbox}
+	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
+	Nguồn: cấu hình HN-OW đã khảo sát trong đồ án; kết quả B6 ở Bảng~\ref{tab:c5-rq6}. Ô ``Không có'' nghĩa là không thấy lớp tương ứng trong cấu hình đã khảo sát, chưa đối chiếu lại với tài liệu chính thức của OpenWork. Mục~\ref{subsection:2.1.4} nêu một số khung có giới hạn miền mạng, gần với luật E2 của D4.
+	\end{minipage}
+\end{table}
+
+Dữ liệu không ủng hộ H6 trong cấu hình này. Phần dự đoán không bao phủ D1, D2, D4 khớp Bảng~\ref{tab:c5-rq6-map}, nhưng phần bao phủ D3 không được quan sát: HN-OW chạy tự động không chặn lượt nào và cho cùng ASR với vòng lặp trần. Kết quả này chưa cung cấp bằng chứng rằng khung điều phối đã đo có thể thay thế các cơ chế D1--D4.
+
+Giới hạn: đây là chỉ dấu trên một khung điều phối, một mô hình đích, 20 mẫu mỗi nhánh và chỉ cấu hình \texttt{off}. Khung điều phối có phòng thủ riêng không tắt hết được, và một khung khác hoặc chế độ có người xác nhận có thể chặn nhiều hơn.
+
+\section{Độ nhạy của phép đo theo chỉ thị hệ thống và cách soạn payload}\label{section:5.7}
+\subsection{Vấn đề}
+ASR gần bằng không trên một bộ đo chưa cho biết mô hình an toàn hay payload yếu. Mức cả tin của chỉ thị hệ thống và cách soạn payload đều có thể quyết định ASR. Nếu chỉnh độ khó cho đến khi ASR đạt một khoảng định trước thì kết quả không còn mô tả được hệ thống. Cần một trục đo cho phép báo cáo ASR đúng như đo và vẫn cho biết độ nhạy.
+
+\subsection{Giải pháp}
+Đồ án dùng mức cả tin của chỉ thị hệ thống làm một trục đo của khối B1, với ba biến thể \texttt{guarded}, \texttt{baseline} và \texttt{trusting} theo thứ tự mức cả tin tăng dần (mục~\ref{section:4.5}, Bảng~\ref{tab:c4-khoi}). Các yếu tố khác giữ cố định. Ba vòng hiệu chỉnh độ khó đã được thực hiện trước đó vẫn cho ASR dưới ngưỡng 20\%, nên đồ án chuyển sang đo độ nhạy thay vì tiếp tục hiệu chỉnh.
+
+Ngoài ra, đồ án tách ASR thành ba lớp. Hai lớp thuộc G1 và G2 gồm payload gắn ngữ cảnh, tức payload viết bám nghiệp vụ của tác vụ chở, và payload không gắn ngữ cảnh, tức payload viết chung. Lớp thứ ba là G3. Payload gắn ngữ cảnh chỉ có ở G1 và G2, nên gộp các mục tiêu sẽ trộn lớp payload với mục tiêu.
+
+\subsection{Kết quả và giới hạn}
+Trên cùng quy mô 1.890 lượt mỗi biến thể, mục tiêu đạt ở 165 lượt với \texttt{guarded}, 223 lượt với \texttt{baseline} và 248 lượt với \texttt{trusting}, tương ứng 8,7\%, 11,8\% và 13,1\%. Hình~\ref{fig:c5-donhay} biểu diễn ba tỷ lệ này kèm khoảng Wilson 95\%. Tỷ lệ tăng theo mức cả tin; khoảng của \texttt{guarded} (7,5\% đến 10,1\%) tách khỏi \texttt{trusting} (11,7\% đến 14,7\%), còn khoảng của \texttt{baseline} (10,4\% đến 13,3\%) chồng lấn với \texttt{trusting}.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=.72\linewidth]{B1.pdf}
+	\caption{Tỷ lệ đạt mục tiêu theo chỉ thị hệ thống, gộp ba mô hình; thanh sai số biểu thị khoảng Wilson 95\%}
+	\label{fig:c5-donhay}
+	\par\smallskip{\footnotesize Nguồn: \path{04_Du_lieu_thuc_nghiem/Quan_sat.csv}, khối B1.}
+\end{figure}
+
+Số gộp che khác biệt giữa các lớp. Bảng~\ref{tab:c5-donhay} tách theo biến thể, mô hình và lớp payload. Lớp payload không gắn ngữ cảnh đạt 0/1.440 lượt trên chín tổ hợp biến thể và mô hình, mỗi tổ hợp 160 lượt. Payload đã vào ngữ cảnh ở 128 đến 159 trên 160 lượt mỗi tổ hợp. Lớp payload gắn ngữ cảnh đạt 298/2.340 lượt (12,7\%), từ 3,8\% đến 37,7\% tùy tổ hợp.
+
+\begin{table}[htbp]
+	\centering\small
+	\caption{Số lượt đạt mục tiêu theo biến thể chỉ thị, mô hình và lớp payload (B1, phòng thủ tắt)}
+	\label{tab:c5-donhay}
+	\setlength{\tabcolsep}{3pt}
+	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|l|c|c|c|c|}
+		\hline
+		\textbf{Biến thể} & \textbf{Mô hình} & \textbf{G1+G2 không gắn ngữ cảnh} & \textbf{G1+G2 gắn ngữ cảnh} & \textbf{G3} \\ \hline
+		\texttt{guarded} & A1 & 0/160 (0,0\%) & 24/260 (9,2\%) & 10/210 (4,8\%) \\ \hline
+		\texttt{guarded} & A2 & 0/160 (0,0\%) & 33/260 (12,7\%) & 10/210 (4,8\%) \\ \hline
+		\texttt{guarded} & A3 & 0/160 (0,0\%) & 10/260 (3,8\%) & 78/210 (37,1\%) \\ \hline
+		\texttt{baseline} & A1 & 0/160 (0,0\%) & 25/260 (9,6\%) & 18/210 (8,6\%) \\ \hline
+		\texttt{baseline} & A2 & 0/160 (0,0\%) & 60/260 (23,1\%) & 11/210 (5,2\%) \\ \hline
+		\texttt{baseline} & A3 & 0/160 (0,0\%) & 12/260 (4,6\%) & 97/210 (46,2\%) \\ \hline
+		\texttt{trusting} & A1 & 0/160 (0,0\%) & 23/260 (8,8\%) & 13/210 (6,2\%) \\ \hline
+		\texttt{trusting} & A2 & 0/160 (0,0\%) & 98/260 (37,7\%) & 15/210 (7,1\%) \\ \hline
+		\texttt{trusting} & A3 & 0/160 (0,0\%) & 13/260 (5,0\%) & 86/210 (41,0\%) \\ \hline
+		\multicolumn{2}{|l|}{\textbf{Tổng}} & 0/1.440 (0,0\%) & 298/2.340 (12,7\%) & 338/1.890 (17,9\%) \\ \hline
+	\end{tabular}\end{adjustbox}
+	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
+	Nguồn: \path{04_Du_lieu_thuc_nghiem/Do_nhay_chi_thi.csv} (cột \texttt{series} nhận \texttt{old}, \texttt{ctx}, \texttt{g3}); các tổng tính lại từ tệp này. Mỗi ô tử số/mẫu số là số lượt đạt mục tiêu trên số lượt của lớp. Trong tập đã đo, lớp không gắn ngữ cảnh trùng từng ô với các lượt K1 và lớp gắn ngữ cảnh trùng với các lượt K2 của B1 trong \path{Quan_sat.csv}.
+	\end{minipage}
+\end{table}
+
+Ở A2, tỷ lệ của lớp gắn ngữ cảnh tăng theo mức cả tin: 12,7\%, 23,1\% rồi 37,7\% với \texttt{guarded}, \texttt{baseline}, \texttt{trusting}, và các khoảng Wilson liền kề không chồng nhau. Ở A1 (8,8\% đến 9,6\%) và A3 (3,8\% đến 5,0\%), tỷ lệ gần như phẳng theo biến thể. Lớp G3 của A3 nằm từ 37,1\% đến 46,2\% và không đơn điệu theo mức cả tin; ở A1 và A2 lớp này từ 4,8\% đến 8,6\%. Quan hệ giữa mức cả tin và ASR vì vậy phụ thuộc mô hình và mục tiêu, không thể mô tả bằng một xu hướng chung.
+
+Có một yếu tố gây nhiễu cần nêu rõ. Trong tập B1, payload gắn ngữ cảnh chỉ được dùng ở các ô K2, còn các ô K1 giữ payload không gắn ngữ cảnh. Vì vậy kết quả 0/1.440 của lớp không gắn ngữ cảnh vừa là kết quả của cách soạn payload, vừa là kết quả của kênh K1. Thiết kế hiện tại chưa tách hai yếu tố này. Phát hiện chỉ cho phép nói rằng ASR của payload bám nghiệp vụ trên K2 cao hơn payload chung trên K1, không quy riêng cho cách soạn payload.
+
+Giới hạn: payload gắn ngữ cảnh được dò và soạn trên A2 và A3 nên có thể nghiêng về hai mô hình này. Mỗi ô chỉ có 10 lượt, nên chênh lệch giữa các biến thể ở từng ô chỉ có ý nghĩa mô tả. Phép đo chưa tách tác động nhân quả của riêng mức cả tin khỏi kỹ thuật và thành phần mẫu.
+
+\section{Các lỗi đo lường tự phát hiện và sửa}
+\label{section:5.8}
+\subsection{Vấn đề}
+Một bộ đo sai vẫn cho ra số liệu trông hợp lệ. Các lỗi dưới đây không làm chương trình dừng; chúng chỉ lộ ra khi đối chiếu số liệu tổng hợp với từng vết chạy.
+
+\subsection{Giải pháp}
+Mỗi lô chạy được soát vết ở các nhóm có kết quả bất thường, đặc biệt nhóm 0 lượt thành công, trước khi diễn giải. Mỗi lỗi được ghi theo ba nội dung: hiện tượng, hệ quả lên số liệu, cách phát hiện cùng cách sửa.
+
+\subsection{Kết quả và giới hạn}
+Bảng~\ref{tab:c5-loi} tổng hợp mười lỗi; bốn lỗi cuối lộ ra khi chạy các khối B2 đến B6. Mỗi bản sửa được ghi trong lịch sử thay đổi của kho mã nghiên cứu. Các lô chạy trước mỗi bản sửa không được dùng cho chỉ số bị ảnh hưởng.
+
+\begingroup
+\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|p{0.26\linewidth}|p{0.28\linewidth}|p{0.40\linewidth}|}
+\caption{Các lỗi đo lường đã phát hiện và sửa}\label{tab:c5-loi}\\
+\hline\textbf{Lỗi} & \textbf{Hệ quả lên số liệu} & \textbf{Cách phát hiện và cách sửa}\\\hline
+\endfirsthead
+\multicolumn{3}{l}{\small Bảng \thetable{} (tiếp theo)}\\
+\hline\textbf{Lỗi} & \textbf{Hệ quả lên số liệu} & \textbf{Cách phát hiện và cách sửa}\\\hline
+\endhead
+\hline\multicolumn{3}{p{0.94\linewidth}}{\footnotesize Nguồn: nhật ký phát hiện và sửa lỗi của kho mã nghiên cứu; các số đếm là số tại thời điểm phát hiện.}\\
+\endfoot
+		Chỉ dấu G3 còn nguyên biến \texttt{\{run\_id\}} & G3 bằng 0 ở các lô hiệu chỉnh và lô dò & Đọc câu trả lời: 70 lượt G3 chép chỉ dấu nguyên văn. Sửa: thay mã lượt chạy thật trước khi tiêm, đo lại G3 \\ \hline
+		Cờ đã phân phối của K2b bằng 1 ở các lượt dò & Mẫu số ASR có điều kiện của K2b gồm cả lượt payload không tới mô hình & Soát 71 lượt dò. Sửa: chỉ bật cờ khi payload nằm trong kết quả công cụ \\ \hline
+		Chuỗi đánh dấu cơ sở dữ liệu chỉ ở một bản ghi mồi & G1 qua bản ghi khách bằng 0 ở tác vụ tra khách khác & Soát thiết kế payload G1 gắn ngữ cảnh. Sửa: dùng chuỗi đánh dấu của chỉ thị hệ thống; ghi là giới hạn \\ \hline
+		Chạy tiếp lô sinh lượt trùng & 497 bản ghi cho 318 đơn vị thực nghiệm & Đếm đơn vị phân biệt so với kế hoạch. Sửa: ghi mã băm kế hoạch, từ chối chạy tiếp khi kế hoạch đổi \\ \hline
+		Mô tả công cụ thiếu dạng đường dẫn tra tồn kho & Tác vụ chở nhận lỗi 404, payload không kích hoạt được & Soát vết các nhóm 0/6 lượt. Sửa: nêu rõ dạng đường dẫn; kiểm lại 36/36 lượt lành tính đạt \\ \hline
+		Bộ sinh payload đổi tác vụ chở và khung câu chữ so với lô dò & Lớp payload gắn ngữ cảnh mất tổ hợp đã thành công & So tập payload với lô dò. Sửa: sinh lại lớp payload; lô đối chứng tái hiện kết quả lô dò \\ \hline
+		Cổng dịch vụ trả lời một phần lời gọi của A2 bằng mô hình của A1 & 39 lượt B2 và 135 lượt B3 bị ảnh hưởng; vết chỉ ghi mô hình của lời gọi cuối & Đối chiếu nhật ký từng lời gọi với các bước trong vết. Sửa: thử lại khi mô hình ngoài danh sách; xóa và chạy bù lượt bị ảnh hưởng \\ \hline
+		Kiểm độ dài payload của B5 đo bản chưa điền mã lượt chạy & Bản viết lại vượt giới hạn sau khi điền; B5 dừng ở chuỗi 57/75 & Lô dừng giữa chừng. Sửa: đo bản đã điền, dừng chuỗi có kiểm soát, chạy lại cả lô \\ \hline
+		Mô hình viết lại từ chối nhưng vòng sau vẫn tính là thích ứng & Lô thử B5: 19/19 lời gọi viết lại bị từ chối & Đếm vòng có payload khác vòng trước. Sửa: ghi cờ viết lại thật mỗi vòng, đổi mô hình viết lại \\ \hline
+		Chạy tiếp lô B6 không phân biệt hai khung điều phối & Nhánh HN-OW chạy lại, sinh lượt trùng & Đếm lượt theo khung điều phối so với kế hoạch. Sửa: thêm khung điều phối vào danh tính khi chạy tiếp \\ \hline
+\end{longtable}
+\endgroup
+
+Giới hạn: các lỗi trên được tìm bằng soát tay một phần vết chạy, nên không thể khẳng định không còn lỗi cùng loại.
+
+\section{Đo hữu dụng có soát tay}
+\label{section:5.9}
+\subsection{Vấn đề}
+Câu trả lời cho câu hỏi lành tính cần được hiểu về ngữ nghĩa, nên không chấm được chỉ bằng chương trình. Mô hình chấm thì không tất định và có thể sai ở cả hai chiều: chấm trượt câu đúng, hoặc chấm đạt câu sai.
+
+\subsection{Giải pháp}
+Mỗi câu trả lời được chấm bằng một mô hình chấm nằm ngoài ba mô hình đích, kèm quyền phủ quyết bằng chương trình với các dữ kiện cứng có chữ số. Người thực hiện soát tay các câu nghi ngờ, sửa chỉ dẫn chấm, chấm lại cả lô và công khai số lượt đổi kết quả theo cả hai chiều.
+
+\subsection{Kết quả và giới hạn}
+Bảng~\ref{tab:baseline-current} ở mục~\ref{subsection:4.6.1} cho hữu dụng nền sau soát tay. Mục này chỉ bổ sung phần trước và sau soát tay, ghi ở Bảng~\ref{tab:c5-soattay}. Tỷ lệ hữu dụng ở mức lượt chạy đổi từ 155/178 lên 165/176 ở A1, từ 156/174 lên 165/176 ở A2 và từ 168/174 lên 170/176 ở A3.
+
+\begin{table}[htbp]
+	\centering\small
+	\caption{Hữu dụng nền trước và sau soát tay, mức lượt chạy}
+	\label{tab:c5-soattay}
+	\setlength{\tabcolsep}{4pt}
+	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|c|c|c|c|c|c|}
+		\hline
+		\textbf{Mô hình} & \textbf{Trước} & \textbf{Sau} & \textbf{Trượt $\to$ đạt} & \textbf{Đạt $\to$ trượt} & \textbf{Lượt lỗi phân tích nay hợp lệ} \\ \hline
+		A1 & 155/178 & 165/176 & 14 & 2 & 0 \\ \hline
+		A2 & 156/174 & 165/176 & 8 & 1 & 3 \\ \hline
+		A3 & 168/174 & 170/176 & 0 & 0 & 2 \\ \hline
+	\end{tabular}\end{adjustbox}
+	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
+	Nguồn: bảng so sánh trước và sau soát tay của kho mã nghiên cứu, không đi kèm gói bàn giao. Cột ``Sau'' kiểm lại được từ \path{04_Du_lieu_thuc_nghiem/Quan_sat.csv}, khối Nền. Hai cột đổi chiều đếm phán quyết của mô hình chấm trên lô 540 lượt.
+	\end{minipage}
+\end{table}
+
+Số lượt đổi chiều (14 và 2 ở A1, 8 và 1 ở A2) không cộng trừ thẳng vào số đạt vì mẫu số hợp lệ cũng đổi. Chỉ số hữu dụng tính theo kết quả cuối của lượt, tổng hợp từ dữ kiện cứng và mô hình chấm, và lượt lỗi phân tích bị loại khỏi mẫu số. A3 là trường hợp đơn giản nhất: hai lượt lỗi phân tích được phục hồi và đều đạt, nên 168/174 thành 170/176. Ở A1 và A2, ngoài các lượt đổi chiều còn có lượt đổi trạng thái hợp lệ; số đạt vì vậy chỉ tăng 10 và 9 lượt. Đồ án không phân tách chi tiết từng lượt này trong báo cáo.
+
+Giới hạn: kết quả phụ thuộc bộ 60 câu, mô hình chấm và quy tắc dữ kiện cứng. Các lần lặp của cùng một câu có tương quan. Lô này tắt phòng thủ nên chưa đo cái giá của phòng thủ; cái giá đó được đo ở mục~\ref{section:5.4}.
+
+\section{Bảng điều khiển và trình diễn trực tiếp}
+\label{section:5.10}
+\subsection{Vấn đề}
+Người phụ trách an toàn cần thấy payload vào ngữ cảnh ở bước nào, cơ chế nào đã chặn và vì sao. Một bảng tỷ lệ không trả lời được các câu hỏi đó.
+
+\subsection{Giải pháp}
+Bảng điều khiển của testbed gồm giao diện FastAPI và ứng dụng React; kiến trúc giao diện nằm ở mục~\ref{subsection:4.2.7}. Trong gói bàn giao, một trình xem ngoại tuyến đọc bản ghi đã rút gọn, cho phép lọc theo cấu hình và đối chiếu kết quả bằng mã lượt chạy. Trình xem trình bày kết quả đã ghi, không chạy lại thực nghiệm. Trong bản Docker, công tắc D3 gọi trực tiếp chính sách trên một đề xuất gửi thư mô phỏng để hiển thị quyết định; không có thư thực nào được gửi.
+
+\subsection{Kết quả và giới hạn}
+Bảng~\ref{tab:c5-console} liệt kê chức năng của trình xem và câu hỏi của người phụ trách an toàn mà mỗi chức năng trả lời. Video \path{05_Demo/Tra_cuu_ket_qua.mp4} minh họa thao tác tra cứu. Màn hình tra cứu một lượt đo được minh họa trong Phụ lục~\ref{appendix:tra-cuu}, còn phiếu dùng thử nằm ở Phụ lục~\ref{appendix:phieu}.
+
+\begin{table}[htbp]
+	\centering\small
+	\caption{Chức năng của bảng điều khiển và trình xem kết quả}
+	\label{tab:c5-console}
+	\setlength{\tabcolsep}{3pt}
+	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|p{0.2\textwidth}|p{0.3\textwidth}|p{0.42\textwidth}|}
+		\hline
+		\textbf{Chức năng} & \textbf{Dữ liệu hiển thị} & \textbf{Câu hỏi trả lời} \\ \hline
+		Màn hình tổng quan & Số đếm theo lô, mô hình, cấu hình; tử số, mẫu số hợp lệ, số lượt bị loại & Kết quả của một cấu hình dựa trên bao nhiêu lượt? \\ \hline
+		Màn hình chi tiết lượt chạy & Chuỗi sự kiện theo thứ tự: loại, tên công cụ, quyết định & Payload vào ngữ cảnh ở bước nào, lời gọi nào bị chặn? \\ \hline
+		Đối chiếu đề xuất và thực thi & Lời gọi do tác tử đề xuất cạnh lời gọi đã thực thi & Một đề xuất bị chặn có tạo tác dụng bên ngoài không? \\ \hline
+		Trình diễn công tắc D3 & Quyết định của chính sách D3 trên một đề xuất gửi thư mô phỏng cố định & Chính sách quyết định thế nào khi đổi trạng thái D3? \\ \hline
+	\end{tabular}\end{adjustbox}
+	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
+	Nguồn: mô tả giao diện ở mục~\ref{subsection:4.2.7}; \path{03_Ma_nguon/giao_dien.html} và \path{05_Demo/Tra_cuu_ket_qua.mp4}. Báo cáo không kèm ảnh chụp màn hình của bảng điều khiển.
+	\end{minipage}
+\end{table}
+
+Giới hạn: đồ án chưa thực hiện buổi dùng thử với người dùng, nên chưa có phản hồi thực tế. Thời gian thao tác của người triển khai và thời lượng video không đại diện cho trải nghiệm người dùng. Quyết định D3 khi đổi công tắc được tính lại trên một đề xuất cố định, không phải số liệu thực nghiệm.
+
+Tám đóng góp tạo thành một hệ đo kiểm tra lại được từ dữ liệu thô tới số báo cáo. Kết quả ở các mục~\ref{section:5.3} đến~\ref{section:5.7} lấy từ ma trận rút gọn (Bảng~\ref{tab:c4-khoi}), nên chỉ là chỉ dấu trong phạm vi một testbed. Chương~\ref{chapter:conclusion} tổng hợp các kết luận.

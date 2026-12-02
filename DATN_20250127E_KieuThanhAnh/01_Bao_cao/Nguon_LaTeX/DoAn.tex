@@ -1,0 +1,56 @@
+% Báo cáo do sinh viên thực hiện, có sử dụng công cụ AI hỗ trợ biên tập.
+\documentclass[12pt,a4paper,twoside]{report}
+\usepackage{fontspec}
+\usepackage{scrextend}\changefontsizes{13pt}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}\setsansfont{Arial}\setmonofont{Courier New}[Scale=MatchLowercase]}{\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]\setsansfont{texgyreheros-regular.otf}\setmonofont{lmmono10-regular.otf}}
+\usepackage[top=2cm,bottom=2cm,left=3.5cm,right=2.5cm]{geometry}
+\usepackage{tikz,pgfplots,adjustbox,amsmath,amssymb,array,enumitem,graphicx,subcaption,multirow,float,setspace,xurl,booktabs,longtable,titlesec,titletoc,fancyhdr,indentfirst,parskip,chngcntr}
+\usepackage[font=small,labelfont=bf]{caption}
+\pgfplotsset{compat=1.17}\usepgfplotslibrary{groupplots}\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,calc}
+\makeatletter
+\newcommand{\tocchapterprefix}{CHƯƠNG }\newcommand{\tocchapterwidth}{5.8em}
+\renewcommand*{\l@chapter}[2]{\addpenalty{-\@highpenalty}\vskip .6em\begingroup\bfseries
+  \let\savednumberline\numberline
+  \def\numberline##1{\savednumberline{\tocchapterprefix##1.}}
+  \@dottedtocline{0}{0em}{\tocchapterwidth}{#1}{#2}\endgroup}
+\renewcommand*{\l@figure}[2]{\begingroup
+  \let\savednumberline\numberline
+  \def\numberline##1{\savednumberline{Hình ##1}}
+  \@dottedtocline{1}{0em}{4.6em}{#1}{#2}\endgroup}
+\renewcommand*{\l@table}[2]{\begingroup
+  \let\savednumberline\numberline
+  \def\numberline##1{\savednumberline{Bảng ##1}}
+  \@dottedtocline{1}{0em}{4.6em}{#1}{#2}\endgroup}
+\makeatother
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage[all]{hypcap}
+\usepackage{etoolbox,ragged2e,needspace}\AtBeginEnvironment{longtable}{\RaggedRight}\AtBeginEnvironment{tabular}{\RaggedRight}
+\hypersetup{pdftitle={Hệ thống đánh giá và phòng chống Indirect Prompt Injection trên AI Agent},pdfauthor={Kiều Thành Anh},pdfsubject={Đồ án tốt nghiệp}}
+\renewcommand{\contentsname}{MỤC LỤC}\renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}\renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}\renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}\renewcommand{\chaptername}{Chương}
+\titleformat{\chapter}[hang]{\centering\bfseries}{CHƯƠNG \thechapter.\ }{0pt}{}\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+\titleformat{\section}[hang]{\bfseries}{\thesection\ \ \ \ }{0pt}{}\titlespacing{\section}{0pt}{\parskip}{0.5\parskip}
+\titleformat{\subsection}[hang]{\bfseries}{\thesubsection\ \ \ \ }{0pt}{}\titlespacing{\subsection}{30pt}{\parskip}{0.5\parskip}
+\renewcommand\thesubsubsection{\alph{subsubsection}}
+\titleformat{\subsubsection}[hang]{\bfseries}{\thesubsubsection,\ }{0pt}{}\titlespacing{\subsubsection}{50pt}{\parskip}{0.5\parskip}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[RO,RE]{\thepage}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}}
+\setlength{\headheight}{16pt}
+\counterwithin{figure}{chapter}\counterwithin{table}{chapter}
+\setcounter{secnumdepth}{3}\setcounter{tocdepth}{2}\onehalfspacing\setlength{\parskip}{6pt}\setlength{\parindent}{15pt}\setlength{\emergencystretch}{2em}\graphicspath{{Hinhve/}}
+\begin{document}\hypersetup{pageanchor=false}
+\pagenumbering{gobble}\input{Bia}\input{Bia_lot}
+\hypersetup{pageanchor=true}
+\clearpage\pagenumbering{gobble}\input{Chuong/0_2_Loi_cam_on}
+\clearpage\input{Chuong/0_3_Tom_tat_noi_dung}
+\clearpage\input{Chuong/0_4_Tom_tat_noi_dung_English}
+\clearpage\pagenumbering{roman}\tableofcontents\clearpage\listoffigures\clearpage\listoftables
+\chapter*{DANH MỤC THUẬT NGỮ VÀ TỪ VIẾT TẮT}\input{Viet_tat}
+\clearpage\pagenumbering{arabic}\pagestyle{fancy}\fancyhf{}\fancyhead[RE,LO]{\leftmark}\fancyfoot[RO,RE]{\thepage}
+\chapter{GIỚI THIỆU ĐỀ TÀI}\label{chapter:Introduction}\input{Chuong/1_Gioi_thieu}
+\chapter{KHẢO SÁT VÀ PHÂN TÍCH YÊU CẦU}\label{chapter:Related_works}\input{Chuong/2_Khao_sat}
+\chapter{NỀN TẢNG LÝ THUYẾT VÀ CÔNG NGHỆ SỬ DỤNG}\label{chapter:Methodology}\input{Chuong/3_Cong_nghe}
+\chapter{PHÂN TÍCH THIẾT KẾ, TRIỂN KHAI VÀ ĐÁNH GIÁ HỆ THỐNG}\label{chapter:Experiment}\input{Chuong/4_Ket_qua_thuc_nghiem}
+\chapter{CÁC GIẢI PHÁP VÀ ĐÓNG GÓP NỔI BẬT}\label{chapter:SolutionAndContribution}\input{Chuong/5_Giai_phap_dong_gop}
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}\label{chapter:conclusion}\input{Chuong/6_Ket_luan}
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{Tài liệu tham khảo}\bibliographystyle{IEEEtran}{\raggedright\sloppy\bibliography{Danh_sach_tai_lieu_tham_khao}}
+\appendix\addtocontents{toc}{\protect\renewcommand{\protect\tocchapterprefix}{PHỤ LỤC }\protect\renewcommand{\protect\tocchapterwidth}{8.4em}}\renewcommand{\appendixname}{PHỤ LỤC}\titleformat{\chapter}[hang]{\centering\bfseries}{PHỤ LỤC \thechapter.\ }{0pt}{}\chapter{SỬ DỤNG VÀ KIỂM CHỨNG KẾT QUẢ}\input{Phu_luc}
+\end{document}

@@ -1,0 +1,11 @@
+\begin{center}
+    \Large{\textbf{ABSTRACT}}
+\end{center}
+
+Large language model agents support enterprises in document retrieval and tool-based tasks. Retrieved documents, tool descriptions and tool outputs may contain malicious instructions that divert an agent from an authorized task. Existing benchmarks have no retrieved-document channel, do not separate runs blocked by a defense from runs refused by the model, and have no Vietnamese data. This thesis evaluates and mitigates indirect prompt injection (IPI) against an agent that uses retrieval-augmented generation (RAG) and the Model Context Protocol (MCP).
+
+The solution comprises a controlled testbed that simulates the internal assistant of an equipment distribution company, with Vietnamese customer data and a Vietnamese knowledge base, five business tools, eight attack technique families, four defenses and a trace-based scorer. The system records separately whether blocking originates from a defense, a model refusal or the agent harness.
+
+The scorer passes eight manually constructed verification cases. On the six technique families shared by both channels, under the baseline system prompt and with no defense enabled, the attack success rate (ASR) is 27/540 runs (5.0\%) for retrieved documents and 169/1,080 runs (15.6\%) for the tool channel. The defense evaluation contains 840 attack runs and 1,661 valid benign-task runs. With the GLM-5.2 language model, enabling all four defenses leaves no attack reaching its goal (0/60), but only 73/119 benign tasks are completed (61.3\%). With boundary marking alone, 109/120 benign tasks are completed (90.8\%). The denominator is the number of valid benign tasks of each configuration, so it differs between configurations.
+
+The main contributions are a measurement system whose results can be checked against recorded observations, configurable defenses and an analysis of the trade-off between security and utility. The conclusions are limited to the evaluated dataset, models and conditions, and the thesis has not been evaluated with actual users.

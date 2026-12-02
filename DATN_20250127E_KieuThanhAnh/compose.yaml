@@ -1,0 +1,10 @@
+services:
+  console:
+    build: ./03_Ma_nguon
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:${IPI_PORT:-8765}:8765"
+    volumes:
+      - ./04_Du_lieu_thuc_nghiem:/app/04_Du_lieu_thuc_nghiem:ro

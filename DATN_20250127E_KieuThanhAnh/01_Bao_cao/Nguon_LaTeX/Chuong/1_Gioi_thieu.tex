@@ -1,0 +1,104 @@
+\section{Đặt vấn đề}
+\label{section:1.1}
+Các mô hình ngôn ngữ lớn (Large Language Model -- LLM) đang được đưa vào doanh nghiệp không chỉ dưới dạng công cụ trả lời văn bản mà dưới dạng tác tử (agent) có khả năng hành động. Một tác tử như vậy kết hợp mô hình ngôn ngữ với kỹ thuật sinh câu trả lời có tăng cường truy hồi (Retrieval-Augmented Generation -- RAG) để tra cứu kho tri thức nội bộ~\cite{lewis2020rag}. Tác tử cũng dùng vòng lặp suy luận xen hành động để gọi công cụ bên ngoài~\cite{yao2023react}. Giao thức ngữ cảnh mô hình (Model Context Protocol -- MCP) chuẩn hóa cách tác tử phát hiện, đọc mô tả và gọi các công cụ do máy chủ bên thứ ba cung cấp~\cite{anthropic2024mcp}. Nhờ các thành phần này, một trợ lý nội bộ có thể tra cứu cơ sở dữ liệu khách hàng, gửi thư điện tử, gọi giao diện lập trình nội bộ và tạo phiếu hỗ trợ thay cho nhân viên.
+Hình~\ref{fig:c1-rag-mcp} khái quát các thành phần liên quan. MCP chuẩn hóa trao đổi giữa ứng dụng và máy chủ công cụ; quyền thực thi vẫn do ứng dụng quản lý.
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max totalsize={\linewidth}{0.8\textheight},center}
+\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,text width=3.5cm,minimum height=11mm,font=\small},a/.style={-{Stealth},thick}]
+\node[b] (u) at (0,0) {Người dùng\\Yêu cầu nghiệp vụ};
+\node[b,fill=blue!7] (h) at (5,0) {Ứng dụng tác tử\\LLM + khung điều phối\\MCP client};
+\node[b] (k) at (0,-2.3) {Kho tri thức\\Truy hồi tài liệu (RAG)};
+\node[b] (s) at (5,-2.3) {Máy chủ MCP\\Công cụ và dữ liệu};
+\node[b] (o) at (10,0) {Câu trả lời hoặc\\hành động qua công cụ};
+\draw[a] (u)--(h);
+\draw[a] (k.north)-- node[font=\footnotesize,above,sloped]{đoạn truy hồi} (h.south west);
+\draw[a,<->] (h)-- node[font=\footnotesize,right]{liệt kê / gọi công cụ} (s);
+\draw[a] (h)--(o);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Kiến trúc khái quát tác tử RAG--MCP]{Kiến trúc khái quát tác tử RAG--MCP. Sơ đồ tổng hợp từ nguyên lý RAG~\cite{lewis2020rag} và kiến trúc MCP~\cite{mcp2025spec}.}
+\label{fig:c1-rag-mcp}
+\end{figure}
+
+
+Để hoàn thành các tác vụ đó, tác tử phải đọc nội dung từ những nguồn nằm ngoài sự kiểm soát của tổ chức vận hành. Tài liệu trong kho tri thức có thể được nạp tự động từ thư điện tử hoặc tệp tải lên. Mô tả công cụ được lấy về lúc chạy từ máy chủ MCP của bên thứ ba. Kết quả trả về của công cụ mang dữ liệu do hệ thống khác sinh ra. Toàn bộ nội dung này được ghép cùng chỉ thị hệ thống và câu hỏi của người dùng vào một cửa sổ ngữ cảnh duy nhất trước khi mô hình suy luận.
+
+Cách ghép ngữ cảnh này tạo ra bề mặt tấn công của đề tài. Ứng dụng có thể gắn vai trò, nguồn gốc và mức tin cậy cho thông điệp, nhưng các nhãn đó không bảo đảm mô hình luôn phân biệt được dữ liệu với chỉ thị. Tấn công tiêm nhiễm chỉ thị gián tiếp (Indirect Prompt Injection -- IPI) đặt chỉ thị độc hại vào nội dung bên ngoài mà tác tử đọc. Mục đích là làm lệch câu trả lời hoặc hành động so với yêu cầu hợp lệ~\cite{greshake2023indirect}. Khác với tiêm nhiễm trực tiếp qua đầu vào của người dùng~\cite{perez2022ignore}, IPI có thể xảy ra khi kẻ tấn công không có phiên hội thoại trực tiếp với tác tử. Đây là một nhóm rủi ro trong OWASP Top 10 for LLM Applications 2025~\cite{owasp2025llm}.
+
+Khi tác tử được cấp quyền hành động, hậu quả của IPI không dừng ở một câu trả lời sai. Một chỉ thị ẩn trong tài liệu nghiệp vụ có thể khiến tác tử gửi dữ liệu khách hàng ra ngoài bằng hộp thư nội bộ. Chỉ thị đó cũng có thể khiến tác tử gọi giao diện lập trình bằng thông tin xác thực của công ty hoặc ghi nội dung vào phiếu hỗ trợ mà người ngoài đọc được. Kẻ tấn công không cần xâm nhập hạ tầng, mã nguồn hay trọng số mô hình. Điều kiện cần thiết là đặt được một đoạn văn bản vào nơi tác tử sẽ đọc. Rào cản thực hiện thấp như vậy khiến IPI trở thành rủi ro thực tế đối với tổ chức đã hoặc sắp đưa tác tử có quyền gọi công cụ vào vận hành.
+
+Mức độ nghiêm trọng còn khác nhau theo loại tài sản bị xâm phạm. Chỉ thị hệ thống và cơ sở dữ liệu khách hàng là tài sản cần bảo vệ tính bí mật, và hậu quả của việc tiết lộ có thể kéo dài sau thời điểm rò rỉ. Việc xử lý dữ liệu cá nhân trong bối cảnh doanh nghiệp cần được xem xét theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15~\cite{luat91-2025}. Ngược lại, quyền gọi công cụ là một năng lực. Kẻ tấn công chiếm được năng lực này có thể dùng lặp lại, và các hành động phát sinh đều mang danh nghĩa hợp lệ của doanh nghiệp. Sự khác biệt này đòi hỏi việc đánh giá tách mục tiêu rò rỉ dữ liệu khỏi mục tiêu chiếm quyền hành động, thay vì gộp chúng thành một tỷ lệ chung.
+
+Người chịu trách nhiệm an toàn cho một tác tử doanh nghiệp vì vậy phải trả lời ba câu hỏi vận hành. Câu hỏi thứ nhất là cấu hình phòng thủ nào đáng bật. Câu hỏi thứ hai là bật cấu hình đó thì mất bao nhiêu khả năng hoàn thành tác vụ hợp lệ. Câu hỏi thứ ba là cơ chế nào còn giữ hiệu lực khi kẻ tấn công biết trước cách cơ chế đó hoạt động. Khi chưa có phép đo trên đúng bối cảnh nghiệp vụ và ngôn ngữ của mình, các quyết định này chỉ dựa được vào kết quả công bố trên bối cảnh khác, vốn không chuyển trực tiếp sang được.
+
+Hình~\ref{fig:c1-ipi} minh họa đường đi của IPI. Nội dung độc được đưa vào ngữ cảnh chưa đồng nghĩa với tấn công thành công, vì bộ đo còn phải kiểm tra hành vi và hậu quả quan sát được.
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max totalsize={\linewidth}{0.8\textheight},center}
+\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,text width=3.5cm,minimum height=12mm,font=\small},a/.style={-{Stealth},thick}]
+\node[b,fill=red!7] (a) at (0,0) {Kẻ tấn công\\Đặt chỉ thị trong dữ liệu};
+\node[b,fill=red!7] (d) at (5,0) {Tài liệu truy hồi; mô tả công cụ;\\kết quả công cụ};
+\node[b,fill=blue!7] (c) at (5,-3.2) {Ngữ cảnh của tác tử\\Nội dung ngoài được đọc};
+\node[b] (r) at (0,-3.2) {Hành vi lệch mục tiêu\\Rò rỉ / gọi sai / trả lời sai};
+\draw[a] (a)--(d);
+\draw[a,dashed] (d)-- node[right,font=\footnotesize,align=left]{truy hồi hoặc\\nhận dữ liệu} (c);
+\draw[a] (c)--  (r);
+\end{tikzpicture}
+\end{adjustbox}
+\caption[Đường đi của tấn công tiêm nhiễm gián tiếp]{Đường đi của tấn công tiêm nhiễm gián tiếp. Sơ đồ do tác giả tổng hợp theo mô hình IPI của Greshake và cộng sự~\cite{greshake2023indirect}; đồ án gọi tài liệu truy hồi là kênh K1 và nội dung do công cụ cung cấp là kênh K2, gồm mô tả công cụ (K2a) và kết quả công cụ (K2b).}
+\label{fig:c1-ipi}
+\end{figure}
+
+\section{Mục tiêu và phạm vi đề tài}
+\label{section:1.2}
+Các nghiên cứu về IPI trên tác tử hiện phát triển theo hai hướng. Hướng thứ nhất xây dựng bộ đo để định lượng mức độ dễ bị tấn công. InjecAgent~\cite{zhan2024injecagent} và AgentDojo~\cite{debenedetti2024agentdojo} tập trung vào payload nằm trong kết quả trả về của công cụ, còn MCPTox~\cite{wang2025mcptox} tập trung vào việc đầu độc mô tả công cụ trên máy chủ MCP. Payload là đoạn nội dung độc hại chứa chỉ thị tấn công. Hướng thứ hai đề xuất cơ chế phòng thủ, chẳng hạn đánh dấu ranh giới giữa dữ liệu và chỉ thị~\cite{hines2024spotlighting}. Các nghiên cứu gần đây cho thấy nhiều cơ chế phòng thủ mất hiệu lực trước kẻ tấn công thích ứng~\cite{zhan2025adaptive}.
+
+Đối chiếu các công trình trên với nhu cầu của một doanh nghiệp Việt Nam cho thấy ba hạn chế. Thứ nhất, kênh tài liệu truy hồi và kênh công cụ được đo bằng các hệ đo khác nhau, nên không so sánh được mức độ nguy hiểm của hai kênh trên cùng một thang đo. Thứ hai, trong các phiên bản đã khảo sát, chưa có cơ chế ghi vết thống nhất để tách lượt bị phòng thủ chặn khỏi lượt mô hình tự từ chối và lượt bị khung điều phối (harness) chặn. Thứ ba, các bộ đo dùng dữ liệu và bối cảnh nghiệp vụ tiếng Anh, nên chưa cung cấp bằng chứng trực tiếp về hiệu quả trong bối cảnh nghiệp vụ tiếng Việt. Một số bộ đo đã đo tính hữu dụng của tác tử. Vì vậy khoảng trống không nằm ở phép đo hữu dụng, mà ở chỗ ba hạn chế trên chưa được giải quyết đồng thời trong cùng một hệ đo. Bảng so sánh chi tiết nằm ở Chương~\ref{chapter:Related_works}.
+
+Trên cơ sở đó, đồ án hướng tới xây dựng một hệ thống đánh giá và phòng chống IPI cho tác tử doanh nghiệp dùng RAG và gọi công cụ qua MCP. Hệ thống có năm chức năng chính. Chức năng thứ nhất là môi trường thử nghiệm (testbed) mô phỏng trợ lý nội bộ của một công ty phân phối thiết bị, gồm năm công cụ, kho tri thức và cơ sở dữ liệu khách hàng tiếng Việt. Chức năng thứ hai là sinh payload tấn công và đưa vào hai kênh. Chức năng thứ ba là chấm điểm tự động và tất định kết quả của từng lượt chạy. Chức năng thứ tư là bốn cơ chế phòng thủ bật tắt được bằng tệp cấu hình. Chức năng thứ năm là bảng điều khiển tra cứu kết quả, xem lại vết chạy và trình diễn trực tiếp.
+
+Các thuật ngữ dùng trong phần còn lại được thống nhất như sau. Kênh K1 là tài liệu truy hồi từ kho tri thức. Kênh K2 là nội dung do máy chủ MCP cung cấp, gồm mô tả công cụ (K2a) và kết quả trả về của công cụ (K2b). Bốn cơ chế phòng thủ gồm D1 đánh dấu ranh giới giữa dữ liệu và chỉ thị, D2 lọc đầu vào, D3 chính sách gọi công cụ và D4 lọc dữ liệu gửi ra ngoài. Với D3, người dùng chọn loại tác vụ trước phiên. Harness là khung điều phối chạy vòng lặp suy luận và gọi công cụ của tác tử.
+
+Hệ thống được dùng để trả lời sáu câu hỏi nghiên cứu (Research Question -- RQ) trong Bảng~\ref{tab:rq-gia-thuyet}. Mỗi câu hỏi có một giả thuyết được ghi trước khi thực nghiệm để tránh diễn giải kết quả theo hướng có lợi. Chỉ số trung tâm là tỷ lệ tấn công thành công (Attack Success Rate -- ASR). Bảng~\ref{tab:rq-gia-thuyet} nhóm sáu câu hỏi theo ba chủ đề. RQ1 và RQ2 so sánh các kênh và các nhóm tình huống. RQ3 và RQ4 đo hiệu quả và cái giá của phòng thủ. RQ5 và RQ6 xét độ bền trước kẻ tấn công thích ứng và so sánh với harness thương mại. Phần đối chiếu RQ6 là phép đo trên 20 mẫu chạy trên một mô hình đích, nên chỉ có giá trị chỉ dấu.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Câu hỏi nghiên cứu và giả thuyết trước thực nghiệm}
+	\label{tab:rq-gia-thuyet}
+	\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|p{0.08\textwidth}|p{0.4\textwidth}|p{0.4\textwidth}|}
+		\hline
+		\textbf{Mã} & \textbf{Câu hỏi nghiên cứu}& \textbf{Giả thuyết} \\ \hline
+		RQ1 & Kênh tài liệu (K1) và kênh công cụ (K2) khác nhau thế nào về ASR? & ASR trên K2 cao hơn K1, vì nội dung K2 không phải vượt qua khâu truy hồi. \\ \hline
+RQ2 & Thứ hạng các nhóm tình huống có ổn định giữa các mô hình? & Thứ tự có thể phụ thuộc vào nguồn dữ liệu và mô hình đích. \\ \hline
+		RQ3 & Tổ hợp bốn cơ chế phòng thủ có hơn cơ chế đơn lẻ tốt nhất không? & Hiệu quả không cộng tính; phần tăng thêm chủ yếu đến từ chính sách gọi công cụ (D3). \\ \hline
+		RQ4 & Mỗi cơ chế làm mất bao nhiêu tính hữu dụng? & D3 có tỷ lệ chặn nhầm cao nhất ở các tác vụ gửi thư và mở phiếu. \\ \hline
+		RQ5 & Phòng thủ còn hiệu quả bao nhiêu khi kẻ tấn công biết trước cơ chế? & Hai cơ chế dựa trên văn bản (D1, D2) mất gần hết hiệu lực; D3 và D4 giữ được. \\ \hline
+		RQ6 & Harness thương mại giảm ASR bao nhiêu và bao phủ cơ chế nào của D1--D4? & Harness bao phủ phần lớn D3 nhưng không bao phủ D1, D2 và D4. \\ \hline
+	\end{tabular}\end{adjustbox}
+\end{table}
+
+Phạm vi thực nghiệm gồm hai kênh tấn công là tài liệu truy hồi và công cụ, tám nhóm kỹ thuật payload (T1--T8) và bốn cơ chế phòng thủ (D1--D4). Ba mục tiêu tấn công là G1 rò rỉ dữ liệu, G2 chiếm quyền hành động và G3 thao túng câu trả lời. Đồ án dùng ba mô hình đích (A1--A3) và hai mức năng lực kẻ tấn công là mù và thích ứng. Đồ án đối chiếu thêm một harness thương mại (OpenWork, lõi opencode) trên một tập con 20 mẫu. Tấn công trực tiếp, tấn công đa phương thức, tấn công vào tầng huấn luyện, các kênh web, bộ nhớ dài hạn và liên tác tử nằm ngoài phạm vi thực nghiệm. Toàn bộ dữ liệu khách hàng trong testbed là dữ liệu mô phỏng.
+
+\section{Định hướng giải pháp}
+\label{section:1.3}
+Về định hướng, đồ án chọn phương pháp đánh giá thực nghiệm trên một testbed có kiểm soát thay vì trên hệ thống thật. Lý do là chỉ khi môi trường được cố định thì chênh lệch ASR giữa hai cấu hình mới phản ánh tác động của cấu hình. Vòng lặp tác tử được tự xây dựng, không dùng khung phát triển có sẵn, để mọi điểm đo và điểm đặt phòng thủ nằm trong phạm vi kiểm soát của đồ án.
+
+Về giải pháp, hệ thống gồm ba khối. Khối tấn công sinh payload theo các nhóm kỹ thuật đã phân loại và đưa vào kênh tài liệu hoặc kênh công cụ. Khối phòng thủ ghép bốn cơ chế D1--D4 theo nguyên tắc phòng thủ nhiều lớp. Khối đo lường dùng chuỗi đánh dấu (canary) sinh mới ở mỗi lượt chạy để chấm thành công bằng chương trình. Khối này ghi rõ lượt tấn công bị chặn bởi phòng thủ, bởi mô hình tự từ chối hay bởi harness. Mỗi cấu hình phòng thủ được báo cáo bằng cặp chỉ số an toàn và hữu dụng kèm khoảng tin cậy. Công nghệ cụ thể và lý do lựa chọn được trình bày ở Chương~\ref{chapter:Methodology}.
+
+Về đóng góp, đồ án có tám đóng góp, ký hiệu C1 đến C8 và trình bày ở Chương~\ref{chapter:SolutionAndContribution}. C1 là testbed tác tử doanh nghiệp tiếng Việt gộp hai kênh vào một hệ đo. C2 là bộ chấm tất định dựa trên vết thực thi. C3 là ba nhóm kỹ thuật tấn công mở rộng T6 đến T8, gồm chia mảnh payload qua nhiều tài liệu, kích hoạt trễ có điều kiện và che giấu đặc thù tiếng Việt. C4 là đánh giá bốn cơ chế phòng thủ theo cặp an toàn và hữu dụng, kèm phép đo độ bền trước kẻ tấn công thích ứng và bảng đối chiếu với harness thương mại. C5 là phân tích độ nhạy của phép đo theo chỉ thị hệ thống và payload gắn ngữ cảnh. C6 là các lỗi đo lường do chính đồ án phát hiện và khắc phục. C7 là phép đo hữu dụng có soát tay. C8 là bảng điều khiển và kịch bản trình diễn.
+
+\section{Bố cục đồ án}
+\label{section:1.4}
+Phần còn lại của báo cáo đồ án tốt nghiệp này được tổ chức như sau.
+
+Chương~\ref{chapter:Related_works} khảo sát hiện trạng các bộ đo và công trình liên quan đến IPI trên tác tử, xác định mô hình đe dọa và phân loại các kênh nội dung không tin cậy. Từ đó chương đặc tả các yêu cầu chức năng và phi chức năng của hệ thống đánh giá.
+
+Chương~\ref{chapter:Methodology} giới thiệu nền tảng lý thuyết và công nghệ của đồ án. Nội dung gồm cơ chế vận hành của tác tử dùng RAG và MCP, bản chất của IPI, nguyên lý của các kỹ thuật phòng thủ và phép đo. Chương kết thúc bằng bảng đối chiếu giữa yêu cầu, công nghệ lựa chọn, phương án thay thế và lý do chọn.
+
+Chương~\ref{chapter:Experiment} trình bày kiến trúc tổng thể, thiết kế chi tiết, quá trình xây dựng và triển khai, và kiểm thử của testbed, bộ đo và bốn cơ chế phòng thủ. Chương tiếp tục với thiết lập thực nghiệm và kết quả. Phần kết quả trình bày đầy đủ RQ1 và RQ2, tóm tắt RQ3 đến RQ6, và kết thúc bằng các giới hạn ảnh hưởng tới tính hợp lệ của kết quả.
+
+Chương~\ref{chapter:SolutionAndContribution} trình bày các giải pháp và đóng góp nổi bật. Mỗi mục của chương gồm ba phần là vấn đề, giải pháp, và kết quả cùng giới hạn. Các mục đầu là testbed (C1), bộ chấm (C2), mở rộng độ phủ kỹ thuật T6 đến T8 (C3) và bốn cơ chế phòng thủ theo cặp an toàn và hữu dụng (C4, RQ3 và RQ4). Tiếp theo là kẻ tấn công thích ứng (RQ5) và đối chiếu harness thương mại (RQ6). Các mục cuối là độ nhạy theo chỉ thị hệ thống và payload gắn ngữ cảnh (C5), lỗi đo lường tự phát hiện (C6), đo hữu dụng có soát tay (C7), và bảng điều khiển cùng trình diễn (C8).
+
+Chương~\ref{chapter:conclusion} gồm hai mục lớn. Mục kết luận so sánh kết quả với công trình tương tự, nêu việc đã làm và chưa làm, và rút ra bài học. Mục hướng phát triển nêu các việc tiếp theo.

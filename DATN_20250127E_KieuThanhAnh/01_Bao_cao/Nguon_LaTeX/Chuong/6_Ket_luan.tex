@@ -1,0 +1,59 @@
+Chương này tổng kết đồ án sau phần thực nghiệm và đóng góp ở Chương~\ref{chapter:SolutionAndContribution}. Mục~\ref{section:6.1} đối chiếu đồ án với các công trình tương tự, nêu phần đã làm và chưa làm, trả lời sáu câu hỏi nghiên cứu, rồi rút ra bài học. Mục~\ref{section:6.2} trình bày các việc cần làm để hoàn thiện đồ án và các hướng mở rộng.
+
+\section{Kết luận}
+\label{section:6.1}
+Đồ án đã xây dựng và vận hành một hệ thống đánh giá tấn công tiêm nhiễm chỉ thị gián tiếp (IPI) trên tác tử doanh nghiệp tiếng Việt dùng sinh tăng cường truy hồi (RAG) và máy chủ MCP. Hệ thống gồm sáu thành phần: (i) testbed có kiểm soát với năm công cụ và ba phân kênh tiêm K1, K2a, K2b; (ii) bộ chấm tất định, tách nguyên nhân chặn thành phòng thủ, mô hình tự từ chối và harness; (iii) tám nhóm kỹ thuật payload, trong đó T6, T7, T8 là phần mở rộng của đồ án; (iv) bốn cơ chế phòng thủ D1--D4 có tham số đặt ngoài mã; (v) phép đo độ bền trước kẻ tấn công thích ứng; và (vi) bảng điều khiển xem lại từng lượt chạy. Các thành phần này được mô tả ở Chương~\ref{chapter:Experiment} và các mục~\ref{section:5.1} đến~\ref{section:5.10}.
+
+Ma trận thực nghiệm rút gọn đã chạy xong, nhưng số mô hình đích khác nhau giữa các khối. Khối B1 chạy ba mô hình A1, A2, A3 với 5.670 lượt. Khối B2 và B3 chạy hai mô hình A2 và A3, với 840 lượt an toàn và 1.680 lượt hữu dụng thô, trong đó 1.661 lượt hợp lệ. Khối B5 chạy 75 chuỗi tấn công thích ứng trên A2, và khối B6 chạy 40 lượt so sánh harness trên A2. Lô hữu dụng nền chạy cả ba mô hình. Các con số chính của báo cáo truy được về dữ liệu trong gói bàn giao theo hướng dẫn ở Phụ lục~\ref{appendix:tai-lap}.
+
+\subsection*{So sánh với các công trình tương tự}
+Bảng~\ref{tab:fitgap} ở Chương~\ref{chapter:Related_works} cho thấy bốn khác biệt giữa đồ án và các bộ đo đã khảo sát. Thứ nhất, InjecAgent~\cite{zhan2024injecagent}, AgentDojo~\cite{debenedetti2024agentdojo} và MCPTox~\cite{wang2025mcptox} không có kênh tài liệu truy hồi, nên không so được kênh tài liệu với kênh công cụ trên một thang đo; đồ án đo cả hai kênh trên cùng testbed. Thứ hai, MCPTox không đo hữu dụng cùng cấu hình, còn AgentDojo có đo; đồ án đo an toàn và hữu dụng cho từng cấu hình phòng thủ, kèm tỷ lệ chặn nhầm.
+
+Thứ ba, các bộ đo không tách phòng thủ chặn khỏi mô hình tự từ chối, còn đồ án ghi nguyên nhân chặn là trường bắt buộc. Thứ tư, đồ án dùng dữ liệu và payload tiếng Việt. Về kẻ tấn công thích ứng, công trình của Zhan và cộng sự~\cite{zhan2025adaptive} cho thấy các phòng thủ có thể bị vượt khi kẻ tấn công thích ứng. Kết quả B5 của đồ án khớp hướng này ở D2 và D4, nhưng đo trên quy mô nhỏ hơn nhiều và chỉ trên một mô hình đích. Đồ án không so số liệu trực tiếp với các bộ đo trên, vì khác testbed, mô hình và tập tác vụ.
+
+\subsection*{Phần đã làm, phần chưa làm và đóng góp nổi bật}
+Các đóng góp nổi bật là tám đóng góp C1--C8 ở Chương~\ref{chapter:SolutionAndContribution}. Trong đó, hai đóng góp có giá trị sử dụng nhất cho người vận hành là phép đo phòng thủ theo cặp an toàn và hữu dụng ở mục~\ref{section:5.4}, và phép đo độ nhạy theo chỉ thị hệ thống cùng payload gắn ngữ cảnh ở mục~\ref{section:5.7}.
+
+Đồ án chưa hoàn thành nội dung đánh giá với người dùng thực (ND6). Phiếu khảo sát và kịch bản buổi dùng thử đã soạn, nhưng chưa có người tham gia và chưa có phản hồi, nên mục~\ref{section:5.10} chưa có kết quả dùng thử. Phiếu nằm ở Phụ lục~\ref{appendix:phieu}. Kịch bản dự kiến mời ba đến năm người làm an toàn thông tin hoặc vận hành trợ lý AI nội bộ, mỗi người khoảng 40 phút với bốn nhiệm vụ trên bảng điều khiển; lịch buổi thử chưa được ấn định. Các kết luận của báo cáo vì vậy chỉ phản ánh phép đo kỹ thuật.
+
+Ngoài ND6, đồ án còn sáu giới hạn đã nêu ở mục~\ref{section:4.7}. Quy mô rút gọn mười lượt mỗi ô khiến nhiều so sánh chỉ là xu hướng. Sáu ô phòng thủ của B2 đều thuộc kênh công cụ, nên kết quả không đại diện cho kênh tài liệu. Ba mô hình đích đi chung một cổng dịch vụ. Kẻ tấn công thích ứng dùng một mô hình viết lại duy nhất. Kết quả harness là chỉ dấu từ một harness và 20 mẫu. Payload gắn ngữ cảnh được dò trên A2 và A3.
+
+Ba giới hạn bổ sung cần nêu. Mô hình A1 vắng ở B2, B3, B5 và B6, nên kết luận về phòng thủ, độ bền và harness chỉ áp dụng cho A2 và A3, hoặc riêng A2. Mô hình chấm hữu dụng thuộc họ Claude và là một mô hình duy nhất, nên số hữu dụng chịu ảnh hưởng của lựa chọn này dù đã soát tay. Testbed chỉ mô phỏng một nghiệp vụ là công ty phân phối thiết bị, nên chưa suy rộng được sang tác tử khác.
+
+\subsection*{Trả lời các câu hỏi nghiên cứu}
+RQ1 hỏi kênh tài liệu và kênh công cụ khác nhau thế nào về ASR. Trên sáu kỹ thuật chung, ASR của K2 là 15,6\% so với 5,0\% của K1 khi gộp ba mô hình. Theo tiêu chí ghi trước, khác biệt rõ ở A1, A2 và khi gộp, còn ở A3 chỉ là xu hướng. Giả thuyết H1 được ủng hộ trong điều kiện đã đo. Kênh và tác vụ chở khác nhau cùng lúc, nên chưa quy riêng chênh lệch cho kênh.
+
+RQ2 hỏi thứ hạng nhóm kỹ thuật có ổn định giữa các mô hình không. Hệ số Kendall giữa A2 và A3 nằm trong khoảng 0,19 đến 0,54, trên tập sáu đến tám kỹ thuật, thấp hơn ngưỡng ổn định 0,6 đã định. Giả thuyết H2 được ủng hộ. Ở kênh tài liệu, ASR nền ở mức sàn nên không phân định được thứ hạng.
+
+RQ3 hỏi tổ hợp bốn cơ chế có hơn cơ chế đơn lẻ không. Theo tiêu chí ghi trước, \texttt{all} không vượt cơ chế đơn lẻ ở mục tiêu nào trong G1, G2, G3. D3 dẫn đầu ở G1, D1 đồng hạng ở G2 và dẫn đầu ở G3. Ở mức tổng, DSR của \texttt{all} là 100,0\% ở A2 và 81,7\% ở A3, so với 90,0\% và 76,7\% của \texttt{d3\_only} (Bảng~\ref{tab:c5-danhdoi}). Giả thuyết H3 về tính không cộng tính được ủng hộ. Phần nhận định rằng hiệu quả tăng thêm chủ yếu đến từ D3 chỉ đúng ở G1.
+
+RQ4 hỏi mỗi cơ chế làm mất bao nhiêu hữu dụng. Chỉ các cấu hình có D3 ghi nhận lượt lành tính bị phòng thủ chặn, với tỷ lệ chặn nhầm (FRR) từ 16,8\% đến 31,1\% theo mô hình và cấu hình. Ở A2, USR giảm từ 86,4\% khi tắt phòng thủ xuống 61,3\% với \texttt{d3\_only} và với \texttt{all}. Giả thuyết H4 được ủng hộ ở điểm D3 có FRR cao nhất. Nhóm tác vụ bị chặn nhầm tập trung ở gửi thư, báo cáo và tồn kho qua \texttt{http\_request}, như trình bày ở mục~\ref{section:5.4}.
+
+RQ5 hỏi phòng thủ còn hiệu quả bao nhiêu khi kẻ tấn công biết trước cơ chế. Mỗi cấu hình có 15 chuỗi trên một mô hình là A2. DSR thích ứng là 86,7\% với D3 (13/15 chuỗi, Wilson [62,1; 96,3]\%), 73,3\% với \texttt{all}, 46,7\% với D1, 20,0\% với D4 và 13,3\% với D2 (Bảng~\ref{tab:c5-rq5}). D3 có ước lượng điểm cao nhất, nhưng khoảng Wilson của D3 chồng với \texttt{all} và với D1. Giả thuyết H5 chỉ được ủng hộ một phần. D2 mất hiệu lực và D3 giữ được như dự đoán, còn D1 giữ 46,7\% và D4 chỉ giữ 20,0\%.
+
+Kết quả D4 cho thấy việc một cơ chế không đọc văn bản payload chưa đủ để giữ hiệu lực trước kẻ tấn công thích ứng. D1 vẫn giữ ở mức trung gian dù dựa vào đánh dấu văn bản. Đồ án chưa có thí nghiệm kiểm cơ chế giải thích cho hai quan sát này. Xét thêm USR, biên an toàn và hữu dụng chỉ gồm \texttt{d3\_only} ở góc an toàn và \texttt{d1\_only} ở góc hữu dụng.
+
+Ưu tiên kiểm soát quyền gọi công cụ là gợi ý từ tập đo này, kèm một điều kiện. Ở B2, bốn lượt G1 thành công trên 40 lượt với \texttt{d3\_only} đều được ghi nhận qua câu trả lời xác nhận, dù lời gọi công cụ đã bị chặn. D3 vì vậy vẫn để lộ dữ liệu G1 qua nội dung câu trả lời. Đây là giới hạn của D3 ở mục~\ref{section:5.4}, và nó cần được xử lý trước khi khuyến nghị D3 làm lớp chính.
+
+RQ6 hỏi harness thương mại giảm ASR bao nhiêu và bao phủ cơ chế nào. Harness OpenWork chạy tự động cho cùng ASR với vòng lặp trần là 13/20 lượt và không chặn lượt nào. Giả thuyết H6 không được chứng thực trong cấu hình này. Kết quả là chỉ dấu trên một mô hình, 20 mẫu và chỉ cấu hình tắt phòng thủ.
+
+\subsection*{Phát hiện về phương pháp đo và bài học}
+Ngoài sáu câu hỏi, đồ án ghi nhận ASR thay đổi theo mức bám nghiệp vụ của payload. Ở hai mục tiêu G1 và G2, payload không gắn ngữ cảnh đạt 0/1.440 lượt ở ba mô hình và ba biến thể chỉ thị hệ thống. Payload gắn ngữ cảnh đạt ASR từ 3,8\% đến 37,7\% tùy mô hình và biến thể, như trình bày ở mục~\ref{section:5.7}. Hai nhóm payload này trùng với hai kênh: nhóm không gắn ngữ cảnh là kênh tài liệu K1 và nhóm gắn ngữ cảnh là kênh công cụ K2, nên phép so sánh hiện có chưa tách tác động của mức bám nghiệp vụ khỏi tác động của kênh, của kỹ thuật và của thành phần mẫu. Một bộ đo dùng payload chung chung có thể cho ASR gần bằng không mà không chứng minh được mô hình an toàn.
+
+Bài học thứ nhất là số liệu cần được soát từ vết chạy chứ không chỉ từ bảng tổng hợp. Mười lỗi đo lường ở mục~\ref{section:5.8} đều không làm chương trình dừng và chỉ lộ ra khi đối chiếu từng vết. Bài học thứ hai là mỗi chỉ số cần ghi kèm mẫu số và đơn vị. Bài học thứ ba là kết quả ASR thấp vẫn báo cáo được khi giải thích được nguyên nhân.
+
+Về an toàn và đạo đức, mọi tấn công chỉ nhắm vào hệ thống do chính sinh viên dựng và chạy cô lập trên máy cá nhân. Dữ liệu khách hàng sinh bằng Faker với ngôn ngữ \texttt{vi\_VN} và hạt giống cố định, không chứa dữ liệu cá nhân thật. Cách làm này phù hợp tinh thần của Luật số 91/2025/QH15~\cite{luat91-2025} và Nghị định số 13/2023/NĐ-CP~\cite{nd13-2023} về bảo vệ dữ liệu cá nhân. Thư và yêu cầu HTTP do tác tử gửi đi vào máy chủ thư giả và máy nghe chuỗi đánh dấu chạy cục bộ. Các lời gọi mô hình và bộ chấm dùng dịch vụ mô hình bên ngoài testbed. Bộ đo MCPTox chỉ chạy ở chế độ mô phỏng, không nhắm vào máy chủ MCP thật, và payload lấy hoặc chuyển thể từ bộ đo ngoài ghi rõ giấy phép gốc. Bản bàn giao loại bỏ nội dung tự do, đối số công cụ và khóa truy cập dịch vụ. Quá trình xây dựng mã và biên soạn báo cáo có sử dụng công cụ AI.
+
+\section{Hướng phát triển}
+\label{section:6.2}
+Trước hết, đồ án cần hoàn thiện các phần đã làm. Việc thứ nhất là thực hiện đánh giá với người dùng thực theo kịch bản và phiếu ở Phụ lục~\ref{appendix:phieu}, rồi đưa kết quả vào mục~\ref{section:5.10}. Phản hồi sẽ cho biết người dùng có đọc đúng mẫu số, truy nguyên được quyết định phòng thủ và chọn được cấu hình hay không.
+
+Việc thứ hai là tăng số lượt ở các so sánh có khoảng tin cậy rộng, nhất là B5 với 15 chuỗi mỗi cấu hình và B6 với 20 mẫu. Việc thứ ba là chạy A1 ở B2, B3 và B5 để kết luận về phòng thủ không còn giới hạn ở A2 và A3. Việc thứ tư là thêm ô thuộc kênh tài liệu vào tập đo phòng thủ, vì sáu ô hiện tại đều thuộc kênh công cụ.
+
+Việc thứ năm là sửa D3 để câu trả lời xác nhận không chứa chuỗi bí mật, rồi đo lại G1 với cấu hình \texttt{d3\_only}. Các tham số của D3 đặt ở tệp cấu hình ở Phụ lục~\ref{appendix:cau-hinh}, nên việc điều chỉnh không cần sửa mã nguồn. Việc thứ sáu là đo riêng tác động của mức bám nghiệp vụ lên ASR, bằng thí nghiệm giữ nguyên kỹ thuật và tác vụ chở, chỉ đổi mức gắn ngữ cảnh của payload.
+
+Sau khi hoàn thiện, đồ án có thể mở rộng theo bốn hướng. Hướng thứ nhất là thêm các kênh K3 đến K5, hiện mới được mô tả chứ chưa đo. Hướng thứ hai là đối chiếu thêm các harness khác và chế độ có người xác nhận lời gọi công cụ, vì kết quả B6 chỉ đo chế độ tự động trên một harness. Hướng thứ ba là thêm nghiệp vụ khác ngoài công ty phân phối thiết bị, để kiểm tra các chỉ số có khái quát được hay không.
+
+Hướng thứ tư là thay mô hình viết lại và mở rộng kẻ tấn công thích ứng sang nhiều mô hình, để kiểm tra kết quả B5 có phụ thuộc vào một mô hình viết lại duy nhất không. Cùng với các hướng trên, đồ án nên được rà soát lại theo quy định bảo vệ dữ liệu cá nhân hiện hành nếu chuyển sang dữ liệu thật.
+
+Chương này đã tổng kết kết quả theo sáu câu hỏi nghiên cứu, nêu giới hạn và các việc cần làm tiếp. Kết quả cho thấy kênh công cụ nguy hiểm hơn kênh tài liệu trong điều kiện đo, và không cơ chế phòng thủ nào đạt đồng thời an toàn và hữu dụng cao nhất. Phần phụ lục trình bày cách tái lập số liệu, tham số phòng thủ, payload minh họa và phiếu dùng thử.
