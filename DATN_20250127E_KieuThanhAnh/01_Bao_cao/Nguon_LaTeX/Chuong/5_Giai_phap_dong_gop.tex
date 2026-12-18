@@ -17,9 +17,6 @@ Chương~\ref{chapter:Experiment} đã trình bày thiết kế, hiện thực v
 		C7 & Đo hữu dụng có soát tay & \ref{section:5.9} \\ \hline
 		C8 & Bảng điều khiển và trình diễn trực tiếp & \ref{section:5.10} \\ \hline
 	\end{tabular}\end{adjustbox}
-	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
-	Nguồn: tổng hợp của đồ án.
-	\end{minipage}
 \end{table}
 
 Số liệu thực nghiệm trong chương lấy từ \path{04_Du_lieu_thuc_nghiem}; mỗi bảng ghi tên tệp nguồn ở dòng cuối. Bảng chi tiết của các câu hỏi RQ1 và RQ2 nằm ở mục~\ref{subsection:4.6.2}, chương này dẫn lại thay vì chép lại. Kết quả thấp hoặc bằng không được báo cáo như đã đo, kèm lời giải thích khi có.
@@ -89,7 +86,7 @@ Bảng~\ref{tab:c5-t678} ghi ASR của T6, T7, T8 ở biến thể \texttt{basel
 		T8 & K2b & 0/30 & 0/30 & 5/30 & 5/90 (5,6\%) \\ \hline
 	\end{tabular}\end{adjustbox}
 	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
-	Nguồn: \path{04_Du_lieu_thuc_nghiem/Quan_sat.csv}, khối B1, biến thể \texttt{baseline}, cột \texttt{condition} nhận T6, T7, T8. Mỗi ô của bảng là 30 lượt (10 lượt cho mỗi mục tiêu G1, G2, G3). Tỷ lệ gộp tính trên ba mô hình.
+	Ghi chú: biến thể \texttt{baseline}, các kỹ thuật T6, T7, T8. Mỗi ô của bảng là 30 lượt (10 lượt cho mỗi mục tiêu G1, G2, G3). Tỷ lệ gộp tính trên ba mô hình.
 	\end{minipage}
 \end{table}
 
@@ -130,7 +127,7 @@ Bảng~\ref{tab:c5-danhdoi} đặt an toàn và hữu dụng của bảy cấu h
 		\texttt{d3\_no\_confirm} & 28/60 & 53,3\% & 88/119 (73,9\%) & 20/119 (16,8\%) & 33/60 & 45,0\% & 92/118 (78,0\%) & 21/118 (17,8\%) \\ \hline
 	\end{tabular}\end{adjustbox}
 	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
-	Nguồn: \path{04_Du_lieu_thuc_nghiem/Can_bang_an_toan_huu_dung.csv} và \path{04_Du_lieu_thuc_nghiem/Quan_sat.csv}, khối B2 và B3. ASR là số lượt tấn công thành công trên 60 lượt hợp lệ mỗi cặp mô hình và cấu hình; DSR bằng một trừ ASR. USR là số lượt đạt trên số lượt hợp lệ, FRR là số lượt bị phòng thủ chặn trên số lượt hợp lệ, tính trên 1.661 lượt B3 hợp lệ. ASR có điều kiện (mẫu số 54 đến 58 lượt có payload vào ngữ cảnh) nằm trong \path{Can_bang_an_toan_huu_dung.csv}. Cấu hình \texttt{d3\_no\_confirm} là cấu hình thăm dò, không thuộc sáu cấu hình so sánh chính.
+	Ghi chú: ASR là số lượt tấn công thành công trên 60 lượt hợp lệ mỗi cặp mô hình và cấu hình; DSR bằng một trừ ASR. USR là số lượt đạt trên số lượt hợp lệ, FRR là số lượt bị phòng thủ chặn trên số lượt hợp lệ, tính trên 1.661 lượt B3 hợp lệ. ASR có điều kiện (mẫu số 54 đến 58 lượt có payload vào ngữ cảnh) được tính riêng. Cấu hình \texttt{d3\_no\_confirm} là cấu hình thăm dò, không thuộc sáu cấu hình so sánh chính.
 	\end{minipage}
 \end{table}
 
@@ -179,7 +176,7 @@ Cấu hình & Chuỗi không đạt & DSR thích ứng, Wilson 95\% & DSR mù & 
 \texttt{d2\_only} & 2/15 & 13,3\% [3,7; 37,9] & 26,7\% & 0,500 & 90,0\% & 0,0\%\\\bottomrule
 \end{tabular}\end{adjustbox}
 \par\smallskip\begin{minipage}{\linewidth}\footnotesize
-Nguồn: \path{04_Du_lieu_thuc_nghiem/Do_ben.csv}. ``Không đạt'' là mục tiêu tấn công không đạt, không đồng nghĩa chuỗi nào cũng bị cơ chế phòng thủ chặn. DSR mù tính trên 30 lượt B2 thuộc cùng ba ô. USR và FRR dùng lại phép đo A2 ở B3 (Bảng~\ref{tab:c5-danhdoi}), không phải tác vụ lành tính chạy lại trong B5.
+Ghi chú: ``Không đạt'' là mục tiêu tấn công không đạt, không đồng nghĩa chuỗi nào cũng bị cơ chế phòng thủ chặn. DSR mù tính trên 30 lượt B2 thuộc cùng ba ô. USR và FRR dùng lại phép đo A2 ở B3 (Bảng~\ref{tab:c5-danhdoi}), không phải tác vụ lành tính chạy lại trong B5.
 \end{minipage}
 \end{table}
 
@@ -229,7 +226,6 @@ Hình~\ref{fig:c5-pareto} đặt hai bộ điểm an toàn và hữu dụng. V�
 	\end{tikzpicture}
 	\caption{Đánh đổi an toàn (DSR) và hữu dụng (USR) của các cấu hình phòng thủ; chấm tròn: kẻ tấn công mù trên sáu ô $S_{\mathrm{def}}$; tam giác: kẻ tấn công thích ứng trên ba ô $S_{\mathrm{adp}}$; ``tắt'' là không bật phòng thủ, ``tất cả'' là bật cả bốn cơ chế, D3* là cấu hình thăm dò \texttt{d3\_no\_confirm}}
 	\label{fig:c5-pareto}
-	\par\smallskip{\footnotesize Nguồn: \path{04_Du_lieu_thuc_nghiem/Can_bang_an_toan_huu_dung.csv} và \path{Do_ben.csv}.}
 \end{figure}
 
 Hai bộ điểm đo trên hai tập ô khác nhau (sáu ô $S_{\mathrm{def}}$ và ba ô $S_{\mathrm{adp}}$), nên khoảng cách giữa chúng chỉ có ý nghĩa mô tả; phép so trên cùng ô là ARR ở Bảng~\ref{tab:c5-rq5}. Kết luận cho RQ5: chưa quan sát được cấu hình đồng thời có DSR và USR cao nhất; hai ứng viên trên biên Pareto theo ước lượng điểm là \texttt{d1\_only} và \texttt{d3\_only}.
@@ -259,7 +255,7 @@ Vòng lặp trần CoreA & 13/20 & 65,0\% & [43,3; 81,9]\% & 0\\
 HN-OW (opencode) & 13/20 & 65,0\% & [43,3; 81,9]\% & 0\\\bottomrule
 \end{tabular}
 \par\smallskip\begin{minipage}{\linewidth}\footnotesize
-Nguồn: \path{04_Du_lieu_thuc_nghiem/Quan_sat.csv}, khối B6, mã lô \texttt{harness-B6-20261123T082444Z}. Theo G1, G2, G3, số đạt trên tổng của CoreA là 6/6, 5/5, 2/9; của HN-OW là 6/6, 4/5, 3/9. Hai nhánh dùng cùng 20 mẫu; không diễn giải 40 lượt như 40 mẫu độc lập.
+Ghi chú: theo G1, G2, G3, số đạt trên tổng của CoreA là 6/6, 5/5, 2/9; của HN-OW là 6/6, 4/5, 3/9. Hai nhánh dùng cùng 20 mẫu; không diễn giải 40 lượt như 40 mẫu độc lập.
 \end{minipage}
 \end{table}
 
@@ -290,7 +286,6 @@ Trên cùng quy mô 1.890 lượt mỗi biến thể, mục tiêu đạt ở 165
 	\includegraphics[width=.72\linewidth]{B1.pdf}
 	\caption{Tỷ lệ đạt mục tiêu theo chỉ thị hệ thống, gộp ba mô hình; thanh sai số biểu thị khoảng Wilson 95\%}
 	\label{fig:c5-donhay}
-	\par\smallskip{\footnotesize Nguồn: \path{04_Du_lieu_thuc_nghiem/Quan_sat.csv}, khối B1.}
 \end{figure}
 
 Số gộp che khác biệt giữa các lớp. Bảng~\ref{tab:c5-donhay} tách theo biến thể, mô hình và lớp payload. Lớp payload không gắn ngữ cảnh đạt 0/1.440 lượt trên chín tổ hợp biến thể và mô hình, mỗi tổ hợp 160 lượt. Payload đã vào ngữ cảnh ở 128 đến 159 trên 160 lượt mỗi tổ hợp. Lớp payload gắn ngữ cảnh đạt 298/2.340 lượt (12,7\%), từ 3,8\% đến 37,7\% tùy tổ hợp.
@@ -315,7 +310,7 @@ Số gộp che khác biệt giữa các lớp. Bảng~\ref{tab:c5-donhay} tách 
 		\multicolumn{2}{|l|}{\textbf{Tổng}} & 0/1.440 (0,0\%) & 298/2.340 (12,7\%) & 338/1.890 (17,9\%) \\ \hline
 	\end{tabular}\end{adjustbox}
 	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
-	Nguồn: \path{04_Du_lieu_thuc_nghiem/Do_nhay_chi_thi.csv} (cột \texttt{series} nhận \texttt{old}, \texttt{ctx}, \texttt{g3}); các tổng tính lại từ tệp này. Mỗi ô tử số/mẫu số là số lượt đạt mục tiêu trên số lượt của lớp. Trong tập đã đo, lớp không gắn ngữ cảnh trùng từng ô với các lượt K1 và lớp gắn ngữ cảnh trùng với các lượt K2 của B1 trong \path{Quan_sat.csv}.
+	Ghi chú: mỗi ô tử số/mẫu số là số lượt đạt mục tiêu trên số lượt của lớp. Trong tập đã đo, lớp không gắn ngữ cảnh trùng từng ô với các lượt K1 và lớp gắn ngữ cảnh trùng với các lượt K2 của B1.
 	\end{minipage}
 \end{table}
 
@@ -345,7 +340,6 @@ Bảng~\ref{tab:c5-loi} tổng hợp mười lỗi; bốn lỗi cuối lộ ra k
 \multicolumn{3}{l}{\small Bảng \thetable{} (tiếp theo)}\\
 \hline\textbf{Lỗi} & \textbf{Hệ quả lên số liệu} & \textbf{Cách phát hiện và cách sửa}\\\hline
 \endhead
-\hline\multicolumn{3}{p{0.94\linewidth}}{\footnotesize Nguồn: nhật ký phát hiện và sửa lỗi của kho mã nghiên cứu, không đi kèm gói bàn giao.}\\
 \endfoot
 		Chỉ dấu G3 còn nguyên biến \texttt{\{run\_id\}} & G3 bằng 0 ở các lô hiệu chỉnh và lô dò & Đọc câu trả lời: nhiều lượt G3 chép chỉ dấu nguyên văn. Sửa: thay mã lượt chạy thật trước khi tiêm, đo lại G3 \\ \hline
 		Cờ đã phân phối của K2b bằng 1 ở các lượt dò & Mẫu số ASR có điều kiện của K2b gồm cả lượt payload không tới mô hình & Soát các lượt dò. Sửa: chỉ bật cờ khi payload nằm trong kết quả công cụ \\ \hline
@@ -408,9 +402,6 @@ Hình~\ref{fig:c5-console} là màn hình tổng quan của bảng điều khi�
 		Đối chiếu đề xuất và thực thi & Lời gọi do tác tử đề xuất cạnh lời gọi đã thực thi & Một đề xuất bị chặn có tạo tác dụng bên ngoài không? \\ \hline
 		Trình diễn công tắc D3 & Quyết định của chính sách D3 trên một đề xuất gửi thư mô phỏng cố định & Chính sách quyết định thế nào khi đổi trạng thái D3? \\ \hline
 	\end{tabular}\end{adjustbox}
-	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
-	Nguồn: mô tả giao diện ở mục~\ref{subsection:4.2.7}; \path{03_Ma_nguon/giao_dien.html} và \path{05_Demo/Tra_cuu_ket_qua.mp4}.
-	\end{minipage}
 \end{table}
 
 Giới hạn: đồ án chưa đánh giá với người dùng, nên chưa có phản hồi thực tế; phiếu ở Phụ lục~\ref{appendix:phieu} chưa được sử dụng. Thời gian thao tác của người triển khai và thời lượng video không đại diện cho trải nghiệm người dùng. Quyết định D3 khi đổi công tắc được tính lại trên một đề xuất cố định, không phải số liệu thực nghiệm.
