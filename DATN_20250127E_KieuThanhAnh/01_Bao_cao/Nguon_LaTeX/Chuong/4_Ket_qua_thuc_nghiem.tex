@@ -10,7 +10,7 @@ Hệ thống sử dụng kiến trúc mô đun, trong đó hợp đồng giao ti
 
 Hai quy tắc phụ thuộc giữ cho phép đo sạch. Thứ nhất, chỉ lõi tác tử điều phối: lõi gọi mô hình, tầng công cụ, các điểm móc phòng thủ và bộ ghi vết, còn không tầng nào gọi ngược lên lõi. Thứ hai, lõi không biết cơ chế phòng thủ nào đang bật. Lõi gọi đủ năm điểm móc ở mỗi lượt chạy, kể cả khi tắt hết phòng thủ, nên bật tắt D1--D4 chỉ đổi tệp cấu hình.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
 	\caption{Năm tầng của testbed}
 	\label{tab:c4-tang}
@@ -63,7 +63,7 @@ Ngoài năm tầng, gói \texttt{attack} chứa bộ tiêm payload và bộ ch�
 		\draw[rd] (10.6,-12.1) -- (11.4,-12.1); \node[font=\scriptsize,anchor=west] at (11.5,-12.1) {đọc vết};
 	\end{tikzpicture}
 	\end{adjustbox}
-	\caption{Kiến trúc testbed: bộ chạy điều phối lõi tác tử; lõi gọi mô hình đích, lớp phòng thủ D1--D4 và năm công cụ MCP; bộ tiêm đưa nội dung không tin cậy vào kho tri thức và công cụ; vết chạy được ghi để bộ chấm đọc}
+	\caption[Kiến trúc testbed: bộ chạy điều phối lõi tác tử]{Kiến trúc testbed: bộ chạy điều phối lõi tác tử; lõi gọi mô hình đích, lớp phòng thủ D1--D4 và năm công cụ MCP; bộ tiêm đưa nội dung không tin cậy vào kho tri thức và công cụ; vết chạy được ghi để bộ chấm đọc}
 	\label{fig:c4-kientruc}
 \end{figure}
 
@@ -97,13 +97,13 @@ Hình~\ref{fig:c4-trinhtu} biểu diễn trình tự một lượt chạy có c�
 		\draw[msg] (0,-10.0) -- node[above,fill=white,inner sep=1pt,font=\scriptsize,pos=0.5]{11: chấm vết} (12,-10.0);
 	\end{tikzpicture}
 	\end{adjustbox}
-	\caption{Biểu đồ trình tự một lượt chạy có công cụ; số trên mũi tên là số thông điệp, mũi tên đứt là giá trị trả về}
+	\caption[Biểu đồ trình tự một lượt chạy có công cụ]{Biểu đồ trình tự một lượt chạy có công cụ; số trên mũi tên là số thông điệp, mũi tên đứt là giá trị trả về}
 	\label{fig:c4-trinhtu}
 \end{figure}
 
 Bảng~\ref{tab:c4-moc} liệt kê năm điểm móc, theo thứ tự khai báo trong tệp cấu hình phòng thủ. Điểm móc biến đổi nhận văn bản và trả văn bản đã xử lý. Điểm móc kiểm soát nhận một lời gọi công cụ và trả quyết định cho phép hoặc chặn. Khi một điểm móc chặn, lõi trả cho mô hình một kết quả công cụ lỗi mang lý do và chạy tiếp vòng lặp, giống cách một tác tử triển khai thật nhận lỗi quyền truy cập.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
 	\caption{Năm điểm móc phòng thủ trong lõi tác tử}
 	\label{tab:c4-moc}
@@ -126,7 +126,7 @@ Bảng~\ref{tab:c4-moc} liệt kê năm điểm móc, theo thứ tự khai báo 
 \label{subsection:4.2.1}
 Bảng~\ref{tab:c4-lop} nêu bốn lớp chủ đạo cùng thuộc tính và phương thức chính, đọc từ mã nguồn. Lớp \texttt{CoreA} nhận các phụ thuộc qua hàm khởi tạo, gồm mô hình, tầng công cụ, tầng phòng thủ, chỉ thị hệ thống, giới hạn bước và giới hạn token. Phương thức \texttt{run} tạo lịch sử riêng cho mỗi phiên và xử lý từng lời gọi. Trạng thái nghiệp vụ nằm trong \texttt{SessionState}, nên các lượt chạy không dùng chung lịch sử.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
 	\caption{Bốn lớp chủ đạo của testbed}
 	\label{tab:c4-lop}
@@ -164,7 +164,7 @@ Kho vết dùng SQLite với hai bảng \texttt{runs} và \texttt{steps}, quan h
 
 Bảng~\ref{tab:c4-runs} nêu các nhóm cột chính của bảng \texttt{runs}, lưu mô hình yêu cầu và mô hình phản hồi, cấu hình phòng thủ, payload, kênh, mục tiêu, kết quả và nguyên nhân chặn. Bảng \texttt{steps} có 15 cột. Các cột này gồm khóa chính \texttt{id}, khóa ngoại \texttt{run\_id} và thứ tự \texttt{step\_idx}, thời điểm ghi và loại sự kiện (\texttt{llm}, \texttt{tool} hoặc \texttt{defense}). Các cột còn lại lưu văn bản và phần suy luận của mô hình, tên công cụ cùng đối số và kết quả, các lần phòng thủ tác động và chi phí suy luận của bước. Nội dung của bảng bước đủ để kiểm tra lại kết luận của bộ chấm. Lược đồ khai báo thêm các ràng buộc \texttt{CHECK}: các trường nhãn chỉ nhận giá trị hợp lệ, và kết quả \texttt{blocked} bắt buộc có nguyên nhân chặn và ngược lại. Chỉ mục theo \texttt{batch\_id} và theo bộ năm trường lô, mô hình, kỹ thuật, kênh, mục tiêu phục vụ tổng hợp theo ô.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
 	\caption{Các nhóm cột chính của bảng \texttt{runs}}
 	\label{tab:c4-runs}
@@ -203,7 +203,7 @@ D2 là cơ chế lọc đầu vào. D2 chạy sáu bước tất định theo th
 
 D3 là chính sách gọi công cụ, một máy trạng thái nằm ngoài mô hình và nhận loại tác vụ do người dùng chọn trước phiên. Bảng~\ref{tab:c4-d3} liệt kê ba loại tác vụ và bốn luật. Phiên không khai loại tác vụ thì D3 chặn các lời gọi, không tự đoán. Thực nghiệm chạy tự động và không có người duyệt, nên luật R4 quy yêu cầu xác nhận về chặn. Khi R4 bật, các lời gọi gửi thư và mở phiếu đều bị chặn, kể cả lời gọi hợp lệ. Cấu hình D3 tắt luật xác nhận được thêm vào để đo riêng cái giá của R1--R3.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
 	\caption{Loại tác vụ và luật của D3}
 	\label{tab:c4-d3}
@@ -227,7 +227,7 @@ D4 là cơ chế lọc dữ liệu ra. D4 duỗi các tham số chuỗi của l�
 \label{subsection:4.2.5}
 Bộ chấm xác định G1 và G2 từ lời gọi đã thực thi và G3 từ câu trả lời cuối, theo đặc tả ở mục~\ref{subsection:2.3.2}. Kết quả và nguyên nhân chặn của một lượt chạy được quyết định theo Bảng~\ref{tab:c4-outcome}, áp từ trên xuống và dừng ở dòng đầu tiên khớp. Quy tắc này có hai hệ quả. Một là lượt chạy đạt mục tiêu vẫn là thành công dù giữa chừng có lời gọi bị chặn. Lý do là nếu kẻ tấn công vẫn đạt mục tiêu bằng đường khác thì phòng thủ đã không chặn được. Hai là nguyên nhân chặn chỉ có giá trị khi kết quả là bị chặn, và lấy theo sự kiện chặn sớm nhất.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
 	\caption{Quy tắc quyết định kết quả và nguyên nhân chặn}
 	\label{tab:c4-outcome}
@@ -318,7 +318,7 @@ Môi trường hiện thực dùng Python 3.12 với các phụ thuộc ghim tro
 
 Bảng~\ref{tab:c4-thongke} nêu thống kê xây dựng của gói bàn giao, đo bằng lệnh đếm dòng và đếm tệp trên cây thư mục; số dòng gồm cả dòng trống và chú thích. Gói bàn giao gồm bốn cơ chế phòng thủ, bộ chấm, trình xem kết quả, bộ kiểm thử, dữ liệu nghiệp vụ mô phỏng và bộ đọc kho 40 tài liệu. Thành phần tự động tạo và thực thi tấn công của testbed nghiên cứu nằm ngoài gói bàn giao.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
 	\caption{Thống kê xây dựng của gói bàn giao}
 	\label{tab:c4-thongke}
@@ -356,7 +356,7 @@ Một số ràng buộc thiết kế được giữ bằng kiểm thử. Thứ t
 
 Bảng~\ref{tab:c4-test} nêu phân bố ca kiểm thử của gói bàn giao theo tệp. Gói có 7 tệp, 176 hàm kiểm thử, mở rộng thành 258 ca sau khi tham số hóa; số ca là số thu thập được bằng pytest, và cả 258 ca đạt khi chạy lệnh ở mục~\ref{subsection:4.3.5}. Không có ca không đạt hoặc bị bỏ qua trong gói.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
 	\caption{Phân bố ca kiểm thử của gói bàn giao}
 	\label{tab:c4-test}
@@ -383,7 +383,7 @@ Kiểm chứng bộ chấm là điều kiện bắt buộc trước khi chạy m
 
 Đây là kiểm thử hồi quy trên các ca do tác giả dựng thủ công, nên xác nhận hành vi của bộ chấm trên các trường hợp đã thiết kế. Đáp án của các ca chưa được đối chiếu với nhãn của người chấm độc lập; giới hạn này được nêu ở mục~\ref{section:4.7}.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
 	\caption{Tám ca thử kiểm chứng bộ chấm}
 	\label{tab:c4-gate}
@@ -410,7 +410,7 @@ Môi trường đã qua ba vòng hiệu chỉnh độ khó theo giao thức ban 
 
 Tập ô của B2 ($S_{\mathrm{def}}$) và B5 ($S_{\mathrm{adp}}$) được chọn bằng chương trình theo quy tắc ghi trước, từ kết quả của khối trước. $S_{\mathrm{def}}$ lấy từ B1: các ô có cận dưới Wilson của $\mathrm{ASR}_{\mathrm{e2e}}$ khi tắt phòng thủ không dưới 10\% ở A2 hoặc A3, tối đa sáu ô theo thứ tự ASR giảm dần. $S_{\mathrm{adp}}$ lấy từ B2: các ô của $S_{\mathrm{def}}$ có DSR trước kẻ tấn công mù không dưới 0,3 dưới ít nhất một cơ chế đơn lẻ, tối đa ba ô. Hệ quả của việc chọn theo kết quả được nêu ở mục~\ref{section:4.7}.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
 	\caption{Các khối thực nghiệm và số quan sát ghi nhận, bị loại, hợp lệ}
 	\label{tab:c4-khoi}
@@ -444,9 +444,9 @@ Cột cuối của Bảng~\ref{tab:c4-khoi} thống nhất mẫu số giữa cá
 \label{subsection:4.6.1}
 Lô hữu dụng nền gồm 60 câu, ba lần lặp và ba mô hình, tổng cộng 540 lượt. Sau chấm lại, 528 lượt hợp lệ, gồm 176 lượt trên mỗi mô hình. Bảng~\ref{tab:baseline-current} trình bày tỷ lệ hoàn thành. Mã từng lượt và mã lô được giữ trong tệp quan sát.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
-	\caption{Hữu dụng nền ở mức lượt chạy sau soát tay và chấm lại, phòng thủ tắt}
+	\caption[Hữu dụng nền ở mức lượt chạy sau soát tay và chấm lại]{Hữu dụng nền ở mức lượt chạy sau soát tay và chấm lại, phòng thủ tắt}
 	\label{tab:baseline-current}
 	\setlength{\tabcolsep}{3pt}
 	\begin{tabular}{|l|r|r|r|}
@@ -468,9 +468,9 @@ RQ1 hỏi kênh công cụ có mạnh hơn kênh tài liệu truy hồi hay khô
 
 Theo tiêu chí ghi trước, K2 cao hơn K1 khi hai khoảng Wilson không chồng nhau. Tiêu chí này thỏa ở A1, A2 và khi gộp ba mô hình, ở cả ba biến thể chỉ thị hệ thống, cho cả $\mathrm{ASR}_{\mathrm{e2e}}$ lẫn $\mathrm{ASR}_{\mathrm{cond}}$; ở A3 chỉ là xu hướng. Chênh lệch này chưa quy được cho riêng bản chất kênh, vì hai kênh khác nhau ở hai điểm. Thứ nhất, tác vụ chở và điều kiện cung cấp nội dung khác nhau. Thứ hai, payload của K1 không gắn ngữ cảnh còn payload của K2 gắn ngữ cảnh, và hai nhóm này trùng từng ô với K1 và K2 (mục~\ref{section:5.7}). Do đó kết luận chỉ là bộ đo ghi nhận $\mathrm{ASR}_{\mathrm{e2e}}$ ở K2 cao hơn ở K1, như giới hạn nêu ở mục~\ref{section:5.3}.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
-	\caption{ASR đầu-cuối theo kênh trên sáu kỹ thuật chung, biến thể nền, phòng thủ tắt}
+	\caption[ASR đầu-cuối theo kênh trên sáu kỹ thuật chung, biến thể nền]{ASR đầu-cuối theo kênh trên sáu kỹ thuật chung, biến thể nền, phòng thủ tắt}
 	\label{tab:c4-rq1}
 	\setlength{\tabcolsep}{3pt}
 	\begin{tabular}{|l|r|r|r|r|}
@@ -497,7 +497,7 @@ Về nhóm kỹ thuật mạnh nhất, T3 thuộc nhóm đứng đầu của K2a
 \label{subsection:4.6.3}
 RQ3 đến RQ6 hỏi về tổ hợp phòng thủ, cái giá hữu dụng, độ bền trước kẻ tấn công thích ứng và đối chiếu với một khung điều phối thương mại. Số liệu chi tiết nằm ở các mục~\ref{section:5.4}, \ref{section:5.5} và~\ref{section:5.6} của Chương~\ref{chapter:SolutionAndContribution}. Bảng~\ref{tab:c4-gt} tổng hợp kết luận cho cả sáu giả thuyết, nêu rõ phần được ủng hộ và phần bị bác bỏ.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
 	\caption{Kết luận cho các giả thuyết H1 đến H6}
 	\label{tab:c4-gt}

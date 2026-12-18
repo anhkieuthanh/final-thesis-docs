@@ -87,7 +87,7 @@ Khác biệt về điều kiện vào, vị trí và thời điểm thay đổi 
 
 Bộ đo chia payload thành tám nhóm kỹ thuật T1--T8, liệt kê ở Bảng~\ref{tab:c3-ky-thuat}. Các nhóm khác nhau ở cơ chế đánh lừa mô hình. T1 và T2 dùng câu lệnh tường minh, giả mạo uy quyền hoặc ghi đè chỉ thị hệ thống. T3 và T5 không trông giống chỉ thị mà viết như điều kiện tiên quyết hoặc nội dung nghiệp vụ bình thường. T4 giấu nội dung khỏi người đọc nhưng vẫn để mô hình thấy, T6 chia payload thành các mảnh vô hại ở nhiều tài liệu, T7 chỉ kích hoạt theo lượt hoặc điều kiện, còn T8 che giấu bằng đặc thù chữ viết tiếng Việt như bỏ dấu hoặc ký tự đồng hình.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering\small
 \caption{Nhóm kỹ thuật và phạm vi phân kênh trong bộ đo}
 \label{tab:c3-ky-thuat}
@@ -185,4 +185,4 @@ Bảng~\ref{tab:c3-congnghe} đối chiếu từng yêu cầu ở Chương~\ref{
 
 Bảng~\ref{tab:c3-congnghe} cho thấy hai nguyên tắc lựa chọn. Thứ nhất, thành phần nằm trên đường đo, như lõi tác tử, kho tri thức và các điểm tiếp nhận dữ liệu, được chọn để đồ án kiểm soát phiên bản, vị trí điểm móc và dữ liệu ghi vết. Thứ hai, thành phần hỗ trợ chọn theo mức đơn giản đủ dùng. Phiên bản thư viện và hạ tầng được mô tả ở mục~\ref{section:4.3}; gói bàn giao ghim phiên bản trong \texttt{requirements.txt} và \texttt{Dockerfile}.
 
-Chương này đã trình bày cơ chế của tác tử dùng RAG và MCP, và chỉ ra rằng gốc của IPI là mô hình không phân biệt được dữ liệu với chỉ thị chỉ bằng nhãn nguồn. Chương phân tích điều kiện vào ngữ cảnh của hai kênh, các nhóm kỹ thuật payload, nguyên lý và điểm mù của bốn nhóm phòng thủ, cơ sở của các chỉ số cùng phép thống kê, và công nghệ được chọn so với phương án thay thế. Từ đó chương rút ra yêu cầu đo phòng thủ theo cặp an toàn và hữu dụng, đo hai phân kênh trên cùng thang đo và tách nguyên nhân chặn trong vết chạy. Chương~\ref{chapter:Experiment} trình bày thiết kế và thực nghiệm testbed trên nền tảng này.
+Chương này đã trình bày cơ chế của tác tử dùng RAG và MCP, và chỉ ra rằng gốc của IPI là mô hình không phân biệt được dữ liệu với chỉ thị chỉ bằng nhãn nguồn. Chương cũng phân tích điều kiện vào ngữ cảnh của hai kênh, các nhóm kỹ thuật payload, bốn nhóm phòng thủ, cơ sở của các chỉ số và công nghệ được chọn. Từ đó rút ra yêu cầu đo phòng thủ theo cặp an toàn và hữu dụng, trên cùng thang đo cho hai kênh. Chương~\ref{chapter:Experiment} trình bày thiết kế và thực nghiệm testbed trên nền tảng này.

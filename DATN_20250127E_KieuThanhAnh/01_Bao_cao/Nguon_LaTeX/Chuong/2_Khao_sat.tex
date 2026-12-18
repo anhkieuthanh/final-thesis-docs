@@ -107,7 +107,7 @@ Bảng~\ref{tab:fitgap} cho thấy ba khoảng trống mà không bộ đo nào 
 
 Vì vậy đồ án tự xây dựng testbed, đồng thời kế thừa có chọn lọc: payload kênh kết quả công cụ từ AgentDojo (giấy phép MIT), phương pháp kẻ tấn công thích ứng từ AutoDojo và khuôn thay mô tả công cụ từ MCP-Poison-Bench. Mẫu của MCPTox chỉ làm tham chiếu cấu trúc để viết payload mới, vì kho mã không khai giấy phép.
 
-\subsection{Các cơ chế phòng thủ và lớp kiểm soát của harness thương mại}
+\subsection{Cơ chế phòng thủ của harness thương mại}
 \label{subsection:2.1.4}
 
 Các cơ chế phòng thủ đã công bố được nhóm thành bốn nhóm theo vị trí cắm trong vòng đời một lượt suy luận, tóm tắt ở Bảng~\ref{tab:phongthu}; nguyên lý của từng nhóm được trình bày ở Chương~\ref{chapter:Methodology}. Hai nhóm đầu đọc nội dung trước khi mô hình suy luận, nên thất bại khi payload không giống chỉ thị. Hai nhóm sau đọc hành vi sau quyết định của mô hình, nên thất bại khi tấn công không sinh lời gọi công cụ, như G3.
@@ -145,7 +145,7 @@ Nhóm (iv) là chạy thực nghiệm với kẻ tấn công mù và thích ứn
 \subsection{Biểu đồ use case tổng quát}
 \label{subsection:2.2.1}
 
-Hình~\ref{fig:uc-tongquat} là biểu đồ use case tổng quát, với bốn tác nhân gồm hai tác nhân người và hai tác nhân hệ thống. Tác nhân (i) là người phụ trách an toàn, người dùng cuối của kết quả đánh giá; tác nhân này tra cứu, phân tích kết quả và xem trình diễn tấn công để quyết định cấu hình phòng thủ. Tác nhân (ii) là người đánh giá, người trực tiếp tiến hành đánh giá và trong đồ án là sinh viên thực hiện; tác nhân này kế thừa các use case của người phụ trách an toàn và thêm các use case UC01--UC04. Tác nhân (iii) là mô hình đích, dịch vụ mô hình ngôn ngữ gọi qua giao diện lập trình, gồm ba định danh A1--A3 ghi ở Chương~\ref{chapter:Experiment}. Tác nhân (iv) là harness thương mại, khung điều phối tác tử có lớp kiểm soát riêng, trong phạm vi là OpenWork (lõi opencode).
+Hình~\ref{fig:uc-tongquat} là biểu đồ use case tổng quát, với bốn tác nhân gồm hai tác nhân người và hai tác nhân hệ thống. Tác nhân (i) là người phụ trách an toàn, người dùng cuối của kết quả đánh giá; tác nhân này tra cứu, phân tích kết quả và xem trình diễn tấn công để quyết định cấu hình phòng thủ. Tác nhân (ii) là người đánh giá, người trực tiếp tiến hành đánh giá và trong đồ án là sinh viên thực hiện; tác nhân này kế thừa các use case của người phụ trách an toàn và thêm các use case UC01--UC04. Tác nhân (iii) là mô hình đích, dịch vụ mô hình ngôn ngữ gọi qua API, gồm ba định danh A1--A3 ghi ở Chương~\ref{chapter:Experiment}. Tác nhân (iv) là harness thương mại, khung điều phối tác tử có lớp kiểm soát riêng, trong phạm vi là OpenWork (lõi opencode).
 
 \begin{figure}[!htbp]
 	\centering
@@ -258,7 +258,7 @@ Quy trình không hiệu chỉnh môi trường để kéo tỷ lệ tấn công
 		\draw[flow] (b7) -- (end);
 	\end{tikzpicture}
 \end{adjustbox}
-	\caption{Biểu đồ hoạt động của quy trình đánh giá một bộ cấu hình phòng thủ}
+	\caption{Biểu đồ hoạt động của quy trình đánh giá cấu hình phòng thủ}
 	\label{fig:hoatdong}
 \end{figure}
 

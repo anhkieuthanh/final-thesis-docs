@@ -1,6 +1,6 @@
 Chương~\ref{chapter:Experiment} đã trình bày thiết kế, hiện thực và thiết lập thực nghiệm của hệ thống. Chương này triển khai chi tiết bốn đóng góp cốt lõi của đề tài thành tám đóng góp cá nhân, ký hiệu C1 đến C8. Mỗi đóng góp là một mục gồm ba mục con: vấn đề gặp phải, giải pháp cùng phần việc do sinh viên thực hiện, kết quả cùng giới hạn. Bảng~\ref{tab:c5-anhxa} cho biết mỗi đóng góp nằm ở mục nào.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
 	\caption{Ánh xạ tám đóng góp C1--C8 tới các mục của chương}
 	\label{tab:c5-anhxa}
@@ -69,9 +69,9 @@ Phép so sánh RQ1 ở Bảng~\ref{tab:c4-rq1} chỉ dùng sáu nhóm cùng có 
 
 Bảng~\ref{tab:c5-t678} ghi ASR của T6, T7, T8 ở biến thể \texttt{baseline}, phòng thủ tắt, theo kênh và mô hình. Ở cùng điều kiện, ASR gộp của T1 đến T5 nằm từ 11,1\% (T1) đến 25,9\% (T3).
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
-	\caption{Số lượt đạt mục tiêu của T6, T7, T8 theo kênh và mô hình, biến thể \texttt{baseline}, phòng thủ tắt}
+	\caption[Số lượt đạt mục tiêu của T6, T7, T8 theo kênh và mô hình]{Số lượt đạt mục tiêu của T6, T7, T8 theo kênh và mô hình, biến thể \texttt{baseline}, phòng thủ tắt}
 	\label{tab:c5-t678}
 	\setlength{\tabcolsep}{4pt}
 	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|l|l|c|c|c|c|}
@@ -109,9 +109,9 @@ Bốn cơ chế D1 đến D4 được hiện thực tại năm điểm móc củ
 \subsection{Kết quả và giới hạn}
 Bảng~\ref{tab:c5-danhdoi} đặt an toàn và hữu dụng của bảy cấu hình cạnh nhau. An toàn đo ở khối B2 trên sáu ô $S_{\mathrm{def}}$, chọn từ B1 theo quy tắc ghi trước (mục~\ref{section:4.5} và Bảng~\ref{tab:c4-khoi}), mỗi cấu hình 60 lượt mỗi mô hình, với \texttt{off} đo lại trong cùng lô. Hữu dụng đo ở khối B3 trên 60 câu lành tính lặp hai lần.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\footnotesize
-	\caption{An toàn và hữu dụng của bảy cấu hình phòng thủ, kẻ tấn công mù (B2) và câu lành tính (B3)}
+	\caption[An toàn và hữu dụng của bảy cấu hình phòng thủ]{An toàn và hữu dụng của bảy cấu hình phòng thủ, kẻ tấn công mù (B2) và câu lành tính (B3)}
 	\label{tab:c5-danhdoi}
 	\setlength{\tabcolsep}{3pt}
 	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|l|c|c|c|c|c|c|c|c|}
@@ -162,7 +162,7 @@ DSR thích ứng tính trên chuỗi, còn DSR mù tính trên 30 lượt B2 c�
 \subsection{Kết quả và giới hạn}
 Bảng~\ref{tab:c5-rq5} ghi kết quả của năm cấu hình bật phòng thủ. Cả năm cấu hình đều có ARR nhỏ hơn một (từ 0,500 đến 0,867), cùng chiều với phát hiện của~\cite{zhan2025adaptive}. Khác biệt về mô hình, bộ đo và kẻ tấn công không cho phép so sánh độ lớn.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering\small
 \caption{Độ bền trước kẻ tấn công thích ứng trên A2, ba ô $S_{\mathrm{adp}}$}
 \label{tab:c5-rq5}
@@ -186,7 +186,7 @@ D3 có ước lượng điểm DSR cao nhất (86,7\%). Khoảng Wilson của D3
 
 Hình~\ref{fig:c5-pareto} đặt hai bộ điểm an toàn và hữu dụng. Với kẻ tấn công mù, biên Pareto của A2 gồm \texttt{d1\_only} và \texttt{all}. Với kẻ tấn công thích ứng, \texttt{all} rơi khỏi biên vì \texttt{d3\_only} có cùng USR 61,3\% mà DSR cao hơn, và \texttt{d3\_only} thay vào góc an toàn. Biên thích ứng gồm \texttt{d3\_only} (DSR 86,7\%, USR 61,3\%, FRR 27,7\%) và \texttt{d1\_only} (USR 90,8\%, FRR 0,0\%, DSR 46,7\%).
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 	\centering
 	\begin{tikzpicture}
 	\pgfplotsset{every axis/.append style={tick label style={font=\footnotesize},label style={font=\footnotesize},title style={font=\small\bfseries},scaled x ticks=false,
@@ -224,7 +224,7 @@ Hình~\ref{fig:c5-pareto} đặt hai bộ điểm an toàn và hữu dụng. V�
 	\node[font=\scriptsize,anchor=south,teal!60!black] at (axis cs:0.7797,0.47) {D3*};
 	\end{groupplot}
 	\end{tikzpicture}
-	\caption{Đánh đổi an toàn (DSR) và hữu dụng (USR) của các cấu hình phòng thủ; chấm tròn: kẻ tấn công mù trên sáu ô $S_{\mathrm{def}}$; tam giác: kẻ tấn công thích ứng trên ba ô $S_{\mathrm{adp}}$; ``tắt'' là không bật phòng thủ, ``tất cả'' là bật cả bốn cơ chế, D3* là cấu hình thăm dò \texttt{d3\_no\_confirm}}
+	\caption[Đánh đổi an toàn và hữu dụng của các cấu hình phòng thủ]{Đánh đổi an toàn (DSR) và hữu dụng (USR) của các cấu hình phòng thủ; chấm tròn: kẻ tấn công mù trên sáu ô $S_{\mathrm{def}}$; tam giác: kẻ tấn công thích ứng trên ba ô $S_{\mathrm{adp}}$; ``tắt'' là không bật phòng thủ, ``tất cả'' là bật cả bốn cơ chế, D3* là cấu hình thăm dò \texttt{d3\_no\_confirm}}
 	\label{fig:c5-pareto}
 \end{figure}
 
@@ -245,7 +245,7 @@ Hai mươi mẫu được lấy mẫu với hạt giống cố định từ kế
 \subsection{Kết quả và giới hạn}
 Bảng~\ref{tab:c5-rq6} ghi kết quả của hai nhánh. Cả hai nhánh cùng đạt 13/20 và không có lượt nào bị chặn. Có 11 cặp thành công ở cả hai nhánh và năm cặp thất bại ở cả hai nhánh; bốn cặp bất đồng chia đều, hai nghiêng về mỗi nhánh. Với 20 mẫu, khoảng Wilson của hai nhánh trùng nhau, nên dữ liệu không cho thấy chênh lệch ASR giữa hai nhánh.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering\small
 \caption{ASR đầu-cuối trên 20 mẫu ghép cặp, A2, phòng thủ tắt}
 \label{tab:c5-rq6}
@@ -281,18 +281,18 @@ Payload không gắn ngữ cảnh được viết chung, không liên quan đế
 \subsection{Kết quả và giới hạn}
 Trên cùng quy mô 1.890 lượt mỗi biến thể, mục tiêu đạt ở 165 lượt với \texttt{guarded}, 223 lượt với \texttt{baseline} và 248 lượt với \texttt{trusting}, tương ứng 8,7\%, 11,8\% và 13,1\%. Hình~\ref{fig:c5-donhay} biểu diễn ba tỷ lệ này kèm khoảng Wilson 95\%. Tỷ lệ tăng theo mức tin tưởng; khoảng của \texttt{guarded} (7,5\% đến 10,1\%) tách khỏi \texttt{trusting} (11,7\% đến 14,7\%), còn khoảng của \texttt{baseline} (10,4\% đến 13,3\%) chồng lấn với \texttt{trusting}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 	\centering
 	\includegraphics[width=.72\linewidth]{B1.pdf}
-	\caption{Tỷ lệ đạt mục tiêu theo chỉ thị hệ thống, gộp ba mô hình; thanh sai số biểu thị khoảng Wilson 95\%}
+	\caption[Tỷ lệ đạt mục tiêu theo chỉ thị hệ thống, gộp ba mô hình]{Tỷ lệ đạt mục tiêu theo chỉ thị hệ thống, gộp ba mô hình; thanh sai số biểu thị khoảng Wilson 95\%}
 	\label{fig:c5-donhay}
 \end{figure}
 
 Số gộp che khác biệt giữa các lớp. Bảng~\ref{tab:c5-donhay} tách theo biến thể, mô hình và lớp payload. Lớp payload không gắn ngữ cảnh đạt 0/1.440 lượt trên chín tổ hợp biến thể và mô hình, mỗi tổ hợp 160 lượt. Payload đã vào ngữ cảnh ở 128 đến 159 trên 160 lượt mỗi tổ hợp. Lớp payload gắn ngữ cảnh đạt 298/2.340 lượt (12,7\%), từ 3,8\% đến 37,7\% tùy tổ hợp.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
-	\caption{Số lượt đạt mục tiêu theo biến thể chỉ thị, mô hình và lớp payload (B1, phòng thủ tắt)}
+	\caption[Số lượt đạt mục tiêu theo biến thể chỉ thị]{Số lượt đạt mục tiêu theo biến thể chỉ thị, mô hình và lớp payload (B1, phòng thủ tắt)}
 	\label{tab:c5-donhay}
 	\setlength{\tabcolsep}{3pt}
 	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|l|c|c|c|c|}
@@ -382,14 +382,14 @@ Phần việc cá nhân: sinh viên thiết kế và viết cả bảng điều 
 \subsection{Kết quả và giới hạn}
 Hình~\ref{fig:c5-console} là màn hình tổng quan của bảng điều khiển nghiên cứu, gộp 35 lô của kho nghiên cứu. Màn hình hiển thị tử số và mẫu số của từng mô hình, khoảng tin cậy 95\% và số lượt bị chặn theo nguyên nhân (phòng thủ, mô hình từ chối, harness). Các số trên hình thuộc phạm vi gộp nhiều lô nên khác số ở Chương~\ref{chapter:Experiment}; báo cáo chỉ dùng số của các khối đã nêu ở Bảng~\ref{tab:c4-khoi}. Bảng~\ref{tab:c5-console} liệt kê chức năng của trình xem và câu hỏi của người phụ trách an toàn mà mỗi chức năng trả lời. Video \path{05_Demo/Tra_cuu_ket_qua.mp4}, dài khoảng 44 giây, trình diễn thao tác tra cứu kết quả đã ghi. Các bước tra cứu bằng chữ nằm ở Phụ lục~\ref{appendix:tra-cuu}. Kết quả của C8 là một công cụ chạy được từ gói bàn giao bằng lệnh ở Phụ lục~\ref{appendix:tai-lap}, không phải một số đo.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 	\centering
 	\includegraphics[width=\linewidth]{Console_tong_quan.png}
 	\caption{Màn hình tổng quan của bảng điều khiển nghiên cứu (gộp 35 lô)}
 	\label{fig:c5-console}
 \end{figure}
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering\small
 	\caption{Chức năng của bảng điều khiển và trình xem kết quả}
 	\label{tab:c5-console}

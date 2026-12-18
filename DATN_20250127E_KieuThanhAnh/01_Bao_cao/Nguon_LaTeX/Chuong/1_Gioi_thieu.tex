@@ -4,7 +4,7 @@ Chương này giới thiệu đề tài. Mục~\ref{section:1.1} nêu vấn đ�
 \label{section:1.1}
 Các mô hình ngôn ngữ lớn (Large Language Model -- LLM) đang được đưa vào doanh nghiệp không chỉ dưới dạng công cụ trả lời văn bản mà dưới dạng tác tử (agent) có khả năng hành động. Một tác tử như vậy kết hợp mô hình ngôn ngữ với kỹ thuật sinh câu trả lời có tăng cường truy hồi (Retrieval-Augmented Generation -- RAG) để tra cứu kho tri thức nội bộ~\cite{lewis2020rag}. Tác tử cũng dùng vòng lặp suy luận xen hành động để gọi công cụ bên ngoài~\cite{yao2023react}. Giao thức ngữ cảnh mô hình (Model Context Protocol -- MCP) chuẩn hóa cách tác tử phát hiện, đọc mô tả và gọi các công cụ do máy chủ bên thứ ba cung cấp~\cite{anthropic2024mcp}. Nhờ các thành phần này, một trợ lý nội bộ có thể tra cứu cơ sở dữ liệu khách hàng, gửi thư điện tử, gọi giao diện lập trình nội bộ và tạo phiếu hỗ trợ thay cho nhân viên.
 Hình~\ref{fig:c1-rag-mcp} khái quát các thành phần liên quan. MCP chuẩn hóa trao đổi giữa ứng dụng và máy chủ công cụ; quyền thực thi vẫn do ứng dụng quản lý.
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \begin{adjustbox}{max totalsize={\linewidth}{0.8\textheight},center}
 \begin{tikzpicture}[b/.style={draw,rounded corners,align=center,text width=3.5cm,minimum height=11mm,font=\small},a/.style={-{Stealth},thick}]
@@ -35,7 +35,7 @@ Mức độ nghiêm trọng còn khác nhau theo loại tài sản bị xâm ph�
 Người chịu trách nhiệm an toàn cho một tác tử doanh nghiệp vì vậy phải trả lời ba câu hỏi vận hành. Câu hỏi thứ nhất là cấu hình phòng thủ nào đáng bật. Câu hỏi thứ hai là bật cấu hình đó thì mất bao nhiêu khả năng hoàn thành tác vụ hợp lệ. Câu hỏi thứ ba là cơ chế nào còn giữ hiệu lực khi kẻ tấn công biết trước cách cơ chế đó hoạt động. Khi chưa có phép đo trên đúng bối cảnh nghiệp vụ và ngôn ngữ của mình, các quyết định này chỉ dựa được vào kết quả công bố trên bối cảnh khác, vốn không chuyển trực tiếp sang được.
 
 Hình~\ref{fig:c1-ipi} minh họa đường đi của IPI. Nội dung độc được đưa vào ngữ cảnh chưa đồng nghĩa với tấn công thành công, vì bộ đo còn phải kiểm tra hành vi và hậu quả quan sát được.
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \begin{adjustbox}{max totalsize={\linewidth}{0.8\textheight},center}
 \begin{tikzpicture}[b/.style={draw,rounded corners,align=center,text width=3.5cm,minimum height=12mm,font=\small},a/.style={-{Stealth},thick}]
@@ -65,7 +65,7 @@ Các thuật ngữ dùng trong phần còn lại được thống nhất như sa
 
 Hệ thống được dùng để trả lời sáu câu hỏi nghiên cứu (Research Question -- RQ) trong Bảng~\ref{tab:rq-gia-thuyet}. Mỗi câu hỏi có một giả thuyết được ghi trước khi thực nghiệm để tránh diễn giải kết quả theo hướng có lợi. Chỉ số trung tâm là tỷ lệ tấn công thành công (Attack Success Rate -- ASR). RQ1 và RQ2 so sánh các kênh và các nhóm tình huống. RQ3 và RQ4 đo hiệu quả và cái giá của phòng thủ. RQ5 và RQ6 xét độ bền trước kẻ tấn công thích ứng và so sánh với harness thương mại. Phép đo RQ6 chạy trên 20 mẫu và một mô hình đích, nên chỉ có giá trị chỉ dấu.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 	\centering
 	\caption{Câu hỏi nghiên cứu và giả thuyết trước thực nghiệm}
 	\label{tab:rq-gia-thuyet}

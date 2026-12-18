@@ -6,6 +6,7 @@
 - `Chuong/6_Ket_luan.tex`, `Danh_sach_tai_lieu_tham_khao.bib`: căn cứ pháp lý chuyển sang Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP, bỏ trích dẫn Nghị định 13/2023/NĐ-CP (hết hiệu lực từ 01/01/2026); lý do: văn bản cũ đã bị thay thế.
 - `Chuong/5_Giai_phap_dong_gop.tex`, `Hinhve/Console_tong_quan.png`: thêm Hình 5.3, màn hình tổng quan của bảng điều khiển nghiên cứu; lý do: C8 chưa có ảnh giao diện.
 - `Chuong/4_Ket_qua_thuc_nghiem.tex`, `Chuong/5_Giai_phap_dong_gop.tex`: bỏ dòng "Nguồn: …" (đường dẫn CSV, mã lô) dưới bảng và hình, giữ ghi chú diễn giải; lý do: báo cáo không phải bản chứng minh số liệu.
+- `DoAn.tex`, `Chuong/2_Khao_sat.tex`, `Chuong/3_Cong_nghe.tex`, `Chuong/4_Ket_qua_thuc_nghiem.tex`, `Chuong/5_Giai_phap_dong_gop.tex`, `Phu_luc.tex`: căn chỉnh trình bày — bảng và hình không còn chiếm riêng một trang (nới tham số float, vị trí `!htbp`), cấm dòng mồ côi và dòng góa, tiêu đề chương 4 xuống dòng cân đối, tiêu đề mục 2.1.4 và chú thích hình bảng có bản rút gọn cho mục lục; lý do: tránh một chữ một dòng và trang gần trống.
 - Xóa `Chuong/0_5_Danh_muc_viet_tat.tex`, `Chuong/0_6_Thuat_ngu.tex`, `Tu_viet_tat.tex`, `Chuong/Phu_luc_A.tex`, `Chuong/Phu_luc_B.tex`; lý do: không được `DoAn.tex` nạp, nội dung mẫu hoặc lệch bản hiện hành. Xóa `03_Ma_nguon/__pycache__`.
 
 ## 2026-12-01
