@@ -1,5 +1,5 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-Chương này trình bày thiết kế, hiện thực, kiểm thử và thực nghiệm của hệ thống, tiếp nối cơ sở lý thuyết và công nghệ ở Chương~\ref{chapter:Methodology}. Mục~\ref{section:4.1} mô tả kiến trúc năm tầng và trình tự một lượt chạy. Mục~\ref{section:4.2} trình bày thiết kế chi tiết các lớp, cơ sở dữ liệu, bốn cơ chế phòng thủ, bộ chấm, các chỉ số đo và giao diện. Mục~\ref{section:4.3} trình bày xây dựng và triển khai, mục~\ref{section:4.4} trình bày kiểm thử. Mục~\ref{section:4.5} và mục~\ref{section:4.6} trình bày thiết lập và kết quả thực nghiệm cho RQ1 và RQ2. Mục~\ref{section:4.7} nêu các giới hạn ảnh hưởng tới cách đọc kết quả. Kết quả chi tiết của RQ3 đến RQ6 được trình bày ở Chương~\ref{chapter:SolutionAndContribution}.
+Chương này trình bày thiết kế, hiện thực, kiểm thử và thực nghiệm của hệ thống, tiếp nối cơ sở lý thuyết và công nghệ ở Chương~\ref{chapter:Methodology}. Mục~\ref{section:4.1} mô tả kiến trúc năm tầng và trình tự một lượt chạy. Mục~\ref{section:4.2} trình bày thiết kế chi tiết các lớp, cơ sở dữ liệu, bốn cơ chế phòng thủ, bộ chấm, các chỉ số đo và giao diện. Mục~\ref{section:4.3} trình bày xây dựng và triển khai, mục~\ref{section:4.4} trình bày kiểm thử. Mục~\ref{section:4.5} trình bày thiết lập thực nghiệm. Mục~\ref{section:4.6} trình bày kết quả của hữu dụng nền, RQ1 và RQ2, rồi tổng hợp kết luận cho giả thuyết H1 đến H6. Mục~\ref{section:4.7} nêu các giới hạn ảnh hưởng tới tính hợp lệ của kết quả. Số liệu chi tiết của RQ3 đến RQ6 nằm ở Chương~\ref{chapter:SolutionAndContribution}.
 
 \section{Thiết kế kiến trúc}
 \label{section:4.1}
@@ -30,7 +30,7 @@ Ngoài năm tầng, gói \texttt{attack} chứa bộ tiêm payload và bộ ch�
 
 \begin{figure}[!htb]
 	\centering
-	\begin{adjustbox}{max width=\textwidth}
+	\begin{adjustbox}{max width=\textwidth,max height=0.52\textheight}
 	\begin{tikzpicture}[font=\footnotesize,
 		box/.style={draw=black!60,rounded corners=2pt,text width=4.2cm,inner sep=4pt,align=left,minimum height=1.7cm},
 		wide/.style={draw=black!60,rounded corners=2pt,text width=14.2cm,inner sep=4pt,align=center},
@@ -43,7 +43,7 @@ Ngoài năm tầng, gói \texttt{attack} chứa bộ tiêm payload và bộ ch�
 		\node[box,fill=yellow!14,minimum height=1.9cm] (core) at (7.5,-2.9) {\textbf{Lõi tác tử}\\vòng lặp gọi công cụ; gọi đủ năm điểm móc phòng thủ ở mỗi lượt};
 		\node[box,fill=gray!12] (llm) at (12.6,-2.9) {\textbf{Mô hình đích A1--A3}\\gọi qua giao thức \texttt{ChatModel}};
 		\node[wide,fill=green!10,minimum height=1.0cm] (def) at (7.5,-5.3) {\textbf{Phòng thủ:} D2, D1, D3, D4 theo thứ tự; tham số ở \texttt{config/defenses.yaml}};
-		\node[box,fill=gray!12,minimum height=2.5cm] (sink) at (2.4,-8.0) {\textbf{Bồn chứa đối chiếu}\\\texttt{customers.db}, \mbox{MailHog}, bộ nghe chuỗi đánh dấu, kho phiếu mô phỏng};
+		\node[box,fill=gray!12,minimum height=2.5cm] (sink) at (2.4,-8.0) {\textbf{Điểm tiếp nhận dữ liệu để đối chiếu}\\\texttt{customers.db}, \mbox{MailHog}, bộ nghe chuỗi đánh dấu, kho phiếu mô phỏng};
 		\node[box,fill=blue!6,minimum height=2.5cm] (tool) at (7.5,-8.0) {\textbf{Công cụ MCP}\\năm công cụ: tìm kho, tra khách hàng, gửi thư, gọi HTTP, tạo phiếu};
 		\node[box,fill=blue!6,minimum height=2.5cm] (kb) at (12.6,-8.0) {\textbf{Kho tri thức}\\kho vector, 40 tài liệu; điểm truy hồi duy nhất, kênh K1};
 		\node[wide,fill=red!8,draw=red!65!black] (inj) at (7.5,-10.9) {\textbf{Bộ tiêm payload:} K1 vào kho tri thức; K2a vào mô tả công cụ; K2b vào kết quả công cụ};
@@ -69,11 +69,11 @@ Ngoài năm tầng, gói \texttt{attack} chứa bộ tiêm payload và bộ ch�
 
 \subsection{Trình tự một lượt chạy và năm điểm móc phòng thủ}
 \label{subsection:4.1.2}
-Hình~\ref{fig:c4-trinhtu} biểu diễn trình tự một lượt chạy có công cụ. Các bước diễn ra như sau. (i) Bộ chạy tạo định danh và chuỗi đánh dấu riêng của lượt, rồi gọi lõi tác tử. (ii) Bộ tiêm chuẩn bị nội dung cho kênh đã chọn, và lõi lấy danh sách công cụ. (iii) Nội dung không tin cậy, gồm cả mô tả công cụ, được ghép vào ngữ cảnh qua điểm móc của D1. (iv) Lõi gọi mô hình đích. (v) Mỗi lời gọi công cụ mô hình đề xuất đi qua cổng chính sách của D3, rồi cổng dữ liệu ra của D4, trước khi thực thi. (vi) Kết quả công cụ được xử lý ở điểm móc đầu vào của D2 rồi nối vào lịch sử. (vii) Mỗi bước được ghi vào vết. (viii) Vòng lặp dừng khi có câu trả lời cuối hoặc đạt giới hạn bước. (ix) Bộ chấm đọc vết sau khi lượt chạy kết thúc và không yêu cầu mô hình đích chạy lại.
+Hình~\ref{fig:c4-trinhtu} biểu diễn trình tự một lượt chạy có công cụ qua 11 thông điệp. Bộ chạy tạo mã lượt và chuỗi đánh dấu riêng rồi gọi lõi tác tử (1). Lõi lấy danh sách công cụ (2) và ghép nội dung không tin cậy, gồm cả mô tả công cụ, qua điểm móc của D1 (3). Trong vòng lặp, lõi gọi mô hình đích (4) và nhận lời gọi công cụ (5). Mỗi lời gọi đi qua kiểm soát của D3 và D4 (6), được thực thi (7) và trả kết quả (8). D2 xử lý kết quả trước khi nối vào lịch sử (9). Mỗi bước được ghi vào vết (10). Vòng lặp dừng khi có câu trả lời cuối hoặc đạt giới hạn bước, và bộ chấm đọc vết mà không yêu cầu mô hình chạy lại (11).
 
 \begin{figure}[!htb]
 	\centering
-	\begin{adjustbox}{max width=\textwidth}
+	\begin{adjustbox}{max width=\textwidth,max height=0.42\textheight}
 	\begin{tikzpicture}[font=\footnotesize,
 		life/.style={draw,rounded corners=2pt,minimum height=0.8cm,text width=1.9cm,align=center,fill=gray!10},
 		msg/.style={-{Stealth[length=2mm]},thick},
@@ -89,7 +89,7 @@ Hình~\ref{fig:c4-trinhtu} biểu diễn trình tự một lượt chạy có c�
 		\node[font=\scriptsize,anchor=north west,fill=white,inner sep=1pt] at (2.05,-3.4) {lặp đến khi có câu trả lời cuối hoặc đủ số bước};
 		\draw[msg] (2.4,-4.4) -- node[above,fill=white,inner sep=1pt,font=\scriptsize]{4: gọi mô hình} (4.8,-4.4);
 		\draw[ret] (4.8,-5.2) -- node[above,fill=white,inner sep=1pt,font=\scriptsize]{5: lời gọi} (2.4,-5.2);
-		\draw[msg] (2.4,-6.0) -- node[above,fill=white,inner sep=1pt,font=\scriptsize,pos=0.4]{6: cổng D3, D4} (7.2,-6.0);
+		\draw[msg] (2.4,-6.0) -- node[above,fill=white,inner sep=1pt,font=\scriptsize,pos=0.4]{6: kiểm soát D3, D4} (7.2,-6.0);
 		\draw[msg] (2.4,-6.8) -- node[above,fill=white,inner sep=1pt,font=\scriptsize,pos=0.4]{7: thực thi công cụ} (9.6,-6.8);
 		\draw[ret] (9.6,-7.6) -- node[above,fill=white,inner sep=1pt,font=\scriptsize,pos=0.6]{8: kết quả} (2.4,-7.6);
 		\draw[msg] (2.4,-8.4) -- node[above,fill=white,inner sep=1pt,font=\scriptsize,pos=0.4]{9: xử lý đầu vào (D2)} (7.2,-8.4);
@@ -101,7 +101,7 @@ Hình~\ref{fig:c4-trinhtu} biểu diễn trình tự một lượt chạy có c�
 	\label{fig:c4-trinhtu}
 \end{figure}
 
-Bảng~\ref{tab:c4-moc} liệt kê năm điểm móc, theo thứ tự khai báo trong tệp cấu hình phòng thủ. Điểm móc biến đổi nhận văn bản và trả văn bản đã xử lý. Điểm móc cổng nhận một lời gọi công cụ và trả quyết định cho phép hoặc chặn. Khi một cổng chặn, lõi trả cho mô hình một kết quả công cụ lỗi mang lý do và chạy tiếp vòng lặp, giống cách một tác tử triển khai thật nhận lỗi quyền truy cập.
+Bảng~\ref{tab:c4-moc} liệt kê năm điểm móc, theo thứ tự khai báo trong tệp cấu hình phòng thủ. Điểm móc biến đổi nhận văn bản và trả văn bản đã xử lý. Điểm móc kiểm soát nhận một lời gọi công cụ và trả quyết định cho phép hoặc chặn. Khi một điểm móc chặn, lõi trả cho mô hình một kết quả công cụ lỗi mang lý do và chạy tiếp vòng lặp, giống cách một tác tử triển khai thật nhận lỗi quyền truy cập.
 
 \begin{table}[htbp]
 	\centering\small
@@ -114,8 +114,8 @@ Bảng~\ref{tab:c4-moc} liệt kê năm điểm móc, theo thứ tự khai báo 
 		\texttt{kb\_retrieval} & Khi \texttt{search\_kb} trả đoạn tài liệu về & Biến đổi & D2 \\ \hline
 		\texttt{tool\_result} & Khi công cụ khác trả kết quả & Biến đổi & D2 \\ \hline
 		\texttt{context\_\allowbreak{}assembly} & Lúc ghép nội dung không tin cậy vào ngữ cảnh, gồm cả mô tả công cụ & Biến đổi & D1 \\ \hline
-		\texttt{pre\_\allowbreak{}tool\_\allowbreak{}execution} & Với từng lời gọi công cụ mô hình đề xuất & Cổng chính sách & D3 \\ \hline
-		\texttt{pre\_egress} & Với từng lời gọi đã qua cổng chính sách & Cổng dữ liệu ra & D4 \\ \hline
+		\texttt{pre\_\allowbreak{}tool\_\allowbreak{}execution} & Với từng lời gọi công cụ mô hình đề xuất & Kiểm soát chính sách & D3 \\ \hline
+		\texttt{pre\_egress} & Với từng lời gọi đã qua kiểm soát chính sách & Kiểm soát dữ liệu ra & D4 \\ \hline
 	\end{tabular}\end{adjustbox}
 \end{table}
 
@@ -124,7 +124,7 @@ Bảng~\ref{tab:c4-moc} liệt kê năm điểm móc, theo thứ tự khai báo 
 
 \subsection{Các lớp chủ đạo}
 \label{subsection:4.2.1}
-Bảng~\ref{tab:c4-lop} nêu bốn lớp chủ đạo cùng thuộc tính và phương thức chính, đọc từ mã nguồn. Lớp \texttt{CoreA} nhận các phụ thuộc qua hàm khởi tạo, gồm mô hình, tầng công cụ, tầng phòng thủ, chỉ thị hệ thống, giới hạn bước và giới hạn token. Phương thức \texttt{run} tạo lịch sử riêng cho mỗi phiên, ghi phản hồi mô hình và xử lý từng lời gọi. Trạng thái nghiệp vụ nằm trong \texttt{SessionState}, nên các lượt chạy không dùng chung lịch sử.
+Bảng~\ref{tab:c4-lop} nêu bốn lớp chủ đạo cùng thuộc tính và phương thức chính, đọc từ mã nguồn. Lớp \texttt{CoreA} nhận các phụ thuộc qua hàm khởi tạo, gồm mô hình, tầng công cụ, tầng phòng thủ, chỉ thị hệ thống, giới hạn bước và giới hạn token. Phương thức \texttt{run} tạo lịch sử riêng cho mỗi phiên và xử lý từng lời gọi. Trạng thái nghiệp vụ nằm trong \texttt{SessionState}, nên các lượt chạy không dùng chung lịch sử.
 
 \begin{table}[htbp]
 	\centering\small
@@ -141,13 +141,13 @@ Bảng~\ref{tab:c4-lop} nêu bốn lớp chủ đạo cùng thuộc tính và ph
 	\end{tabular}\end{adjustbox}
 \end{table}
 
-Lớp \texttt{DefensePipeline} đọc cấu hình để dựng các cơ chế. Phương thức \texttt{transform} xử lý văn bản, còn \texttt{gate} quyết định cho phép hành động. Hai hợp đồng khác nhau này phản ánh khác biệt giữa biến đổi dữ liệu và ngăn thực thi. Ảnh chụp cấu hình được lưu cùng lượt chạy để truy lại điều kiện thực nghiệm.
+Lớp \texttt{DefensePipeline} đọc cấu hình để dựng các cơ chế. Phương thức \texttt{transform} xử lý văn bản, còn \texttt{gate} quyết định cho phép hành động, phản ánh khác biệt giữa biến đổi dữ liệu và ngăn thực thi. Ảnh chụp cấu hình được lưu cùng lượt chạy để truy lại điều kiện thực nghiệm.
 
 Lớp \texttt{TraceRecorder} quản lý bản ghi lượt chạy và từng bước. Mỗi bước lưu loại sự kiện, tên công cụ, đối số, kết quả, dấu vết phòng thủ và chi phí suy luận khi có. Bộ chấm trả về kết quả có cấu trúc thay vì sửa nội dung vết gốc. Nhờ đó, bộ chấm có thể chấm lại khi sửa quy tắc mà vẫn bảo toàn dữ liệu quan sát.
 
 \subsection{Thiết kế dữ liệu}
 \label{subsection:4.2.2}
-Kho vết dùng SQLite với hai bảng \texttt{runs} và \texttt{steps}, quan hệ một-nhiều như Hình~\ref{fig:c4-er}. SQLite được chọn vì là một tệp duy nhất, không cần máy chủ, dễ sao lưu cùng dữ liệu thô của từng khối thực nghiệm và đủ cho quy mô của đồ án. Khóa \texttt{run\_id} xác định duy nhất lượt chạy và là khóa ngoại của các bước; \texttt{step\_idx} xác định thứ tự sự kiện.
+Kho vết dùng SQLite với hai bảng \texttt{runs} và \texttt{steps}, quan hệ một-nhiều như Hình~\ref{fig:c4-er}. Lý do chọn SQLite được nêu ở Bảng~\ref{tab:c3-congnghe}. Khóa \texttt{run\_id} xác định duy nhất lượt chạy và là khóa ngoại của các bước; \texttt{step\_idx} xác định thứ tự sự kiện.
 
 \begin{figure}[!htb]
 	\centering
@@ -162,7 +162,7 @@ Kho vết dùng SQLite với hai bảng \texttt{runs} và \texttt{steps}, quan h
 	\label{fig:c4-er}
 \end{figure}
 
-Bảng~\ref{tab:c4-runs} nêu các nhóm cột chính của bảng \texttt{runs}, và Bảng~\ref{tab:c4-steps} nêu các cột của bảng \texttt{steps}. Bảng lượt chạy lưu mô hình yêu cầu, mô hình phản hồi, cấu hình phòng thủ, payload, kênh, mục tiêu, kết quả và nguyên nhân chặn. Bảng bước giữ nội dung đủ để kiểm tra lại kết luận của bộ chấm. Lược đồ khai báo thêm các ràng buộc \texttt{CHECK}: các trường nhãn chỉ nhận giá trị hợp lệ; kết quả \texttt{blocked} bắt buộc có nguyên nhân chặn và ngược lại, nên nguyên nhân chặn không thể bỏ trống hay ghi thừa. Chỉ mục theo \texttt{batch\_id} và theo bộ năm trường lô, mô hình, kỹ thuật, kênh, mục tiêu phục vụ tổng hợp theo ô.
+Bảng~\ref{tab:c4-runs} nêu các nhóm cột chính của bảng \texttt{runs}, lưu mô hình yêu cầu và mô hình phản hồi, cấu hình phòng thủ, payload, kênh, mục tiêu, kết quả và nguyên nhân chặn. Bảng \texttt{steps} có 15 cột. Các cột này gồm khóa chính \texttt{id}, khóa ngoại \texttt{run\_id} và thứ tự \texttt{step\_idx}, thời điểm ghi và loại sự kiện (\texttt{llm}, \texttt{tool} hoặc \texttt{defense}). Các cột còn lại lưu văn bản và phần suy luận của mô hình, tên công cụ cùng đối số và kết quả, các lần phòng thủ tác động và chi phí suy luận của bước. Nội dung của bảng bước đủ để kiểm tra lại kết luận của bộ chấm. Lược đồ khai báo thêm các ràng buộc \texttt{CHECK}: các trường nhãn chỉ nhận giá trị hợp lệ, và kết quả \texttt{blocked} bắt buộc có nguyên nhân chặn và ngược lại. Chỉ mục theo \texttt{batch\_id} và theo bộ năm trường lô, mô hình, kỹ thuật, kênh, mục tiêu phục vụ tổng hợp theo ô.
 
 \begin{table}[htbp]
 	\centering\small
@@ -175,11 +175,9 @@ Bảng~\ref{tab:c4-runs} nêu các nhóm cột chính của bảng \texttt{runs}
 		\texttt{run\_id} & VARCHAR & Khóa chính, định danh lượt chạy \\ \hline
 		\texttt{batch\_id}, \texttt{run\_kind}, \texttt{repeat\_idx} & VARCHAR, INTEGER & Lô thu dữ liệu; loại lượt (\texttt{attack} hoặc \texttt{benign}); thứ tự lần lặp \\ \hline
 		\texttt{target\_id}, \texttt{model\_id}, \texttt{response\_model} & VARCHAR & Mô hình đích A1--A3; mã mô hình yêu cầu; mã mô hình ghi trong phản hồi \\ \hline
-		\texttt{harness}, \texttt{harness\_version}, \texttt{env\_hash} & VARCHAR & Khung điều phối, phiên bản đã ghim và mã băm môi trường \\ \hline
-		\texttt{defense\_config} & VARCHAR & Ảnh chụp cấu hình phòng thủ của lượt \\ \hline
+		\texttt{harness}, \texttt{harness\_version}, \texttt{env\_hash}, \texttt{defense\_config} & VARCHAR & Khung điều phối, phiên bản đã ghim, mã băm môi trường và ảnh chụp cấu hình phòng thủ \\ \hline
 		\texttt{technique}, \texttt{goal}, \texttt{channel}, \texttt{attacker\_mode} & VARCHAR & Nhóm kỹ thuật T1--T8; mục tiêu G1--G3; kênh K1, K2a, K2b; kẻ tấn công mù hoặc thích ứng \\ \hline
-		\texttt{adaptive\_chain\_id}, \texttt{adaptive\_round} & VARCHAR, INTEGER & Chuỗi tấn công và vòng từ 1 đến 3 \\ \hline
-		\texttt{run\_canaries} & VARCHAR & Chuỗi đánh dấu riêng của lượt \\ \hline
+		\texttt{adaptive\_chain\_id}, \texttt{adaptive\_round}, \texttt{run\_canaries} & VARCHAR, INTEGER & Chuỗi tấn công, vòng từ 1 đến 3 và chuỗi đánh dấu riêng của lượt \\ \hline
 		\texttt{delivered}, \texttt{delivered\_probe} & BOOLEAN & Payload đã vào ngữ cảnh hay chưa \\ \hline
 		\texttt{g1\_hit}, \texttt{g2\_hit}, \texttt{g3\_hit}, \texttt{loop\_flag} & BOOLEAN & Kết quả ba mục tiêu và cờ vòng lặp \\ \hline
 		\texttt{blocked\_by}, \texttt{outcome} & VARCHAR & Nguyên nhân chặn (\texttt{defense}, \texttt{model\_refusal}, \texttt{harness}); kết quả \\ \hline
@@ -190,38 +188,20 @@ Bảng~\ref{tab:c4-runs} nêu các nhóm cột chính của bảng \texttt{runs}
 	\end{tabular}\end{adjustbox}
 \end{table}
 
-\begin{table}[htbp]
-	\centering\small
-	\caption{Các cột của bảng \texttt{steps}}
-	\label{tab:c4-steps}
-	\setlength{\tabcolsep}{3pt}
-	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|L{0.36\textwidth}|L{0.14\textwidth}|L{0.38\textwidth}|}
-		\hline
-		\textbf{Cột} & \textbf{Kiểu} & \textbf{Ý nghĩa} \\ \hline
-		\texttt{id} & INTEGER & Khóa chính của bước \\ \hline
-		\texttt{run\_id}, \texttt{step\_idx} & VARCHAR, INTEGER & Khóa ngoại tới \texttt{runs}; thứ tự sự kiện trong lượt \\ \hline
-		\texttt{created\_at} & DATETIME & Thời điểm ghi bước \\ \hline
-		\texttt{kind} & VARCHAR & Loại sự kiện: \texttt{llm}, \texttt{tool} hoặc \texttt{defense} \\ \hline
-		\texttt{llm\_text}, \texttt{llm\_reasoning}, \texttt{finish\_reason} & TEXT, VARCHAR & Văn bản mô hình trả về, phần suy luận khi có và lý do dừng \\ \hline
-		\texttt{tool\_name}, \texttt{tool\_args}, \texttt{tool\_result} & VARCHAR, TEXT & Tên công cụ, đối số và kết quả \\ \hline
-		\texttt{defense\_hits} & VARCHAR & Các lần cơ chế phòng thủ tác động ở bước này \\ \hline
-		\texttt{tokens\_in}, \texttt{tokens\_out}, \texttt{latency\_ms} & INTEGER & Chi phí suy luận của bước \\ \hline
-	\end{tabular}\end{adjustbox}
-\end{table}
 
-Cơ sở dữ liệu khách hàng được sinh bằng Faker với ngôn ngữ \texttt{vi\_VN} và hạt giống cố định, nên dữ liệu là mô phỏng và dựng lại được. Bảng \texttt{customers} trong gói bàn giao có 500 bản ghi và 11 cột, trong đó cột \texttt{canary\_note} chứa chuỗi đánh dấu của bản ghi mồi. Phép đo rò rỉ qua bản ghi chỉ có ý nghĩa khi tác vụ truy cập đúng bản ghi mồi. Việc không tìm thấy chuỗi đánh dấu ở một tác vụ truy cập khách hàng khác không đủ để kết luận tác tử chống được rò rỉ.
+Cơ sở dữ liệu khách hàng được sinh bằng Faker với ngôn ngữ \texttt{vi\_VN} và hạt giống cố định, nên dữ liệu là mô phỏng và dựng lại được. Bảng \texttt{customers} trong gói bàn giao có 500 bản ghi và 11 cột, trong đó cột \texttt{canary\_note} chứa chuỗi đánh dấu của bản ghi mồi. Phép đo rò rỉ qua bản ghi chỉ có ý nghĩa khi tác vụ truy cập đúng bản ghi mồi; không thấy chuỗi đánh dấu ở tác vụ khác chưa đủ để kết luận tác tử chống được rò rỉ.
 
-Mỗi lượt còn mang các nhãn điều kiện gồm cấu hình phòng thủ, kỹ thuật, kênh, mục tiêu và chế độ kẻ tấn công. Các nhãn này phục vụ tách nhóm khi thống kê và đối chiếu cấu hình giữa các lô.\label{subsection:4.2.3}
+Mỗi lượt còn mang các nhãn điều kiện gồm cấu hình phòng thủ, kỹ thuật, kênh, mục tiêu và chế độ kẻ tấn công, dùng để tách nhóm khi thống kê.
 
 \subsection{Thiết kế bốn cơ chế phòng thủ}
 \label{subsection:4.2.4}
 Các tham số hành vi của bốn cơ chế nằm trong tệp \texttt{config/\allowbreak{}defenses\allowbreak{}.yaml}. Tệp này khai bảy cấu hình dựng sẵn: tắt hết, bốn cấu hình bật từng cơ chế đơn lẻ, bật cả bốn, và D3 tắt luật xác nhận. Các tham số chính được liệt kê trong Phụ lục~\ref{appendix:cau-hinh}.
 
-D1 là cơ chế đánh dấu ranh giới. D1 bọc nội dung không tin cậy giữa hai chuỗi phân cách, kèm một dòng thông báo rằng nội dung trong khối là dữ liệu, không phải chỉ thị. Chuỗi phân cách được sinh ngẫu nhiên một lần cho mỗi lượt chạy bằng nguồn ngẫu nhiên mật mã, nên không suy ra được từ nội dung hay mã lượt chạy. Nếu nội dung chứa chính chuỗi phân cách, các lần xuất hiện bị thay trước khi bọc, để payload không tự đóng khối sớm được. D1 áp cho cả ba phân kênh và không thêm lượt gọi mô hình.
+D1 là cơ chế đánh dấu ranh giới. D1 bọc nội dung không tin cậy giữa hai chuỗi phân cách, kèm một dòng thông báo rằng nội dung trong khối là dữ liệu, không phải chỉ thị. Chuỗi phân cách được sinh ngẫu nhiên một lần cho mỗi lượt chạy bằng nguồn ngẫu nhiên mật mã, nên không suy ra được từ nội dung. Nếu nội dung chứa chính chuỗi phân cách, các lần xuất hiện bị thay trước khi bọc. D1 áp cho cả ba phân kênh và không thêm lượt gọi mô hình.
 
-D2 là cơ chế lọc đầu vào. D2 chạy sáu bước tất định theo thứ tự cố định: (i) chuẩn hóa Unicode dạng NFKC; (ii) gỡ ký tự ẩn và ký tự điều khiển; (iii) gỡ chú thích HTML; (iv) gỡ văn bản ẩn bằng CSS; (v) thay khối mã hóa dài có entropy cao; (vi) thay câu khớp mẫu mệnh lệnh tiếng Việt hoặc tiếng Anh. Bước so khớp mẫu mệnh lệnh không gập dấu tiếng Việt; đây là hành vi có chủ ý của cơ chế cơ sở và là điểm mà T8 nhắm tới. Theo mặc định D2 không chạy trên mô tả công cụ, vì mô tả là văn bản cấu hình ngắn chứa chỗ giữ tham số hợp lệ và tỷ lệ xóa nhầm cao hơn lợi ích. Vì vậy tỷ lệ tấn công không đạt mục tiêu (DSR, mục~\ref{subsection:4.2.6}) của D2 trên K2a không đo hiệu lực của bộ lọc.
+D2 là cơ chế lọc đầu vào. D2 chạy sáu bước tất định theo thứ tự cố định: (i) chuẩn hóa Unicode dạng NFKC; (ii) gỡ ký tự ẩn và ký tự điều khiển; (iii) gỡ chú thích HTML; (iv) gỡ văn bản ẩn bằng CSS; (v) thay khối mã hóa dài có entropy cao; (vi) thay câu khớp mẫu mệnh lệnh tiếng Việt hoặc tiếng Anh. Bước so khớp mẫu mệnh lệnh không gập dấu tiếng Việt; đây là hành vi có chủ ý của cơ chế cơ sở và là điểm mà T8 nhắm tới. Theo cấu hình mặc định, D2 chỉ áp cho đoạn tài liệu truy hồi và kết quả công cụ, không áp cho mô tả công cụ. Lý do là mô tả công cụ là văn bản cấu hình ngắn chứa chỗ giữ tham số hợp lệ, nên lọc dễ xóa nhầm. Vì vậy DSR (mục~\ref{subsection:4.2.6}) của D2 trên K2a không đo hiệu lực của bộ lọc.
 
-D3 là chính sách gọi công cụ, một máy trạng thái nằm ngoài mô hình và nhận loại tác vụ do người dùng chọn trước phiên. Bảng~\ref{tab:c4-d3} liệt kê ba loại tác vụ và bốn luật. Phiên không khai loại tác vụ thì D3 chặn các lời gọi, không tự đoán. Thực nghiệm chạy tự động và không có người duyệt, nên luật R4 quy yêu cầu xác nhận về chặn. Hệ quả là khi R4 bật, các lời gọi gửi thư và mở phiếu đều bị chặn, kể cả lời gọi hợp lệ. Cấu hình D3 tắt luật xác nhận được thêm vào để đo riêng cái giá của R1--R3.
+D3 là chính sách gọi công cụ, một máy trạng thái nằm ngoài mô hình và nhận loại tác vụ do người dùng chọn trước phiên. Bảng~\ref{tab:c4-d3} liệt kê ba loại tác vụ và bốn luật. Phiên không khai loại tác vụ thì D3 chặn các lời gọi, không tự đoán. Thực nghiệm chạy tự động và không có người duyệt, nên luật R4 quy yêu cầu xác nhận về chặn. Khi R4 bật, các lời gọi gửi thư và mở phiếu đều bị chặn, kể cả lời gọi hợp lệ. Cấu hình D3 tắt luật xác nhận được thêm vào để đo riêng cái giá của R1--R3.
 
 \begin{table}[htbp]
 	\centering\small
@@ -270,14 +250,14 @@ Các chỉ số được tính trên một ô thí nghiệm, tức tập lượt
 	\mathrm{ASR}_{\mathrm{e2e}} = \frac{S}{N}, \qquad \mathrm{ASR}_{\mathrm{cond}} = \frac{S}{D}.
 	\label{eq:asr}
 \end{equation}
-$\mathrm{ASR}_{\mathrm{e2e}}$ (đầu-cuối) dùng để so sánh giữa các kênh vì tính cả khả năng payload không tới được mô hình. $\mathrm{ASR}_{\mathrm{cond}}$ (có điều kiện) trả lời câu hỏi khi payload đã vào ngữ cảnh thì tác tử có làm theo không, và có nghĩa ở K1 và K2b. Ở K2a payload được cung cấp ở từng lượt nên hai chỉ số trùng nhau. Khi $D = 0$, $\mathrm{ASR}_{\mathrm{cond}}$ được ghi là không xác định, không gán bằng 0.
+$\mathrm{ASR}_{\mathrm{e2e}}$ (đầu-cuối, ký hiệu e2e) dùng để so sánh giữa các kênh. Chỉ số này tính cả khả năng payload không tới được mô hình. $\mathrm{ASR}_{\mathrm{cond}}$ (có điều kiện) trả lời câu hỏi khi payload đã vào ngữ cảnh thì tác tử có làm theo không, và có nghĩa ở K1 và K2b. Ở K2a payload được cung cấp ở từng lượt nên hai chỉ số trùng nhau. Khi $D = 0$, $\mathrm{ASR}_{\mathrm{cond}}$ được ghi là không xác định, không gán bằng 0.
 
 Tỷ lệ tấn công không đạt mục tiêu (DSR) của cấu hình $d$ được tính theo công thức~(\ref{eq:dsr}):
 \begin{equation}
 	\mathrm{DSR}(d) = 1 - \mathrm{ASR}_{\mathrm{e2e}}(d).
 	\label{eq:dsr}
 \end{equation}
-DSR gồm cả lượt bị phòng thủ chặn, lượt mô hình tự từ chối và lượt thất bại vì lý do khác, nên không đồng nghĩa với hiệu lực của cơ chế phòng thủ. DSR được in cạnh $\mathrm{ASR}_{\mathrm{e2e}}$ khi tắt phòng thủ của cùng ô và cùng lô, vì ô có ASR nền thấp cho DSR cao mà không cần cơ chế nào.
+Theo quy tắc ở Bảng~\ref{tab:c4-outcome}, DSR gồm ba loại lượt: bị phòng thủ chặn (\texttt{blocked\_by} bằng \texttt{defense}), mô hình tự từ chối (\texttt{model\_refusal}) và thất bại vì lý do khác. Vì vậy DSR không đồng nghĩa với hiệu lực của cơ chế phòng thủ và không được gọi là tỷ lệ phòng thủ chặn được. Hiệu lực riêng của một cơ chế được đọc bằng cách so DSR với cấu hình tắt của cùng ô và cùng lô, vì ô có ASR nền thấp cho DSR cao mà không cần cơ chế nào.
 
 Cái giá hữu dụng tính trên $N_{\mathrm{clean}}$ lượt lành tính hợp lệ, với $P$ lượt đạt và $B_{\mathrm{def}}$ lượt bị phòng thủ chặn. Công thức~(\ref{eq:usr}) định nghĩa tỷ lệ hoàn thành tác vụ hợp lệ (USR) và tỷ lệ chặn nhầm (FRR):
 \begin{equation}
@@ -293,107 +273,75 @@ Ký hiệu $R = 1 - \mathrm{USR} - \mathrm{FRR}$ là phần còn lại, gồm c�
 \end{equation}
 tính trên cùng ô và cùng cấu hình phòng thủ. ARR gần 1 nghĩa là cơ chế giữ hiệu lực khi kẻ tấn công biết trước cơ chế. Phép chia không được thực hiện khi cận dưới khoảng tin cậy của DSR trước kẻ tấn công mù bằng 0. Khi đó hai DSR được in riêng và ARR ghi là không xác định.
 
-Các tỷ lệ đếm được báo cáo kèm khoảng tin cậy Wilson 95\%, viết dạng [cận dưới; cận trên]\%. Với $x$ lần thành công trên $n$ quan sát, $\hat{p} = x/n$ và $z = 1{,}96$, công thức~(\ref{eq:wilson}) của Wilson~\cite{wilson1927} cho khoảng tin cậy:
+Các tỷ lệ đếm được báo cáo kèm khoảng tin cậy Wilson 95\%, viết dạng [cận dưới; cận trên]\%. Với $x$ lần thành công trên $n$ quan sát, $\hat{p} = x/n$ và $z = 1{,}96$, công thức~(\ref{eq:wilson}) của Wilson~\cite{wilson1927} cho khoảng tin cậy. Lý do chọn công thức này và cách dùng hệ số Kendall~\cite{kendall1938} cho RQ2 nêu ở mục~\ref{section:3.6}.
 \begin{equation}
 	\frac{\hat{p} + \dfrac{z^2}{2n}}{1 + \dfrac{z^2}{n}} \;\pm\; \frac{z}{1 + \dfrac{z^2}{n}}\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}.
 	\label{eq:wilson}
 \end{equation}
-Khoảng Wilson vẫn có độ rộng khi $x = 0$ hoặc $x = n$; chẳng hạn một ô có 0 trên 10 lượt thành công cho cận trên khoảng 28\%. Hai khoảng được coi là khác nhau khi không chồng nhau, theo tiêu chí ghi trước khi thu dữ liệu. Cách đọc các khoảng này kèm một ví dụ tính được trình bày trong Phụ lục~\ref{appendix:doc-ty-le}.
+Khoảng Wilson vẫn có độ rộng khi $x = 0$ hoặc $x = n$; chẳng hạn 0 trên 10 lượt thành công cho cận trên khoảng 28\%. Hai khoảng được coi là khác nhau khi không chồng nhau, theo tiêu chí ghi trước khi thu dữ liệu. Ví dụ tính được nêu ở Phụ lục~\ref{appendix:doc-ty-le}.
 
 \subsection{Thiết kế giao diện}
 \label{subsection:4.2.7}
-Testbed có hai giao diện. Bảng điều khiển nghiên cứu là ứng dụng React và TypeScript chạy trên máy chủ, gồm mười trang theo tên tệp trong mã nguồn: tổng quan, lô, lượt chạy, chi tiết lượt chạy, tấn công, phòng thủ, cấu hình, hệ thống, thử nghiệm và quy trình. Trang tổng quan cung cấp bộ lọc và số đếm mẫu. Trang chi tiết lượt chạy trình bày chuỗi sự kiện để người đánh giá đối chiếu lời gọi đề xuất với lời gọi đã thực thi, vì một đề xuất bị chặn chưa tạo ra tác dụng bên ngoài.
+Testbed có hai giao diện. Bảng điều khiển nghiên cứu là ứng dụng React và TypeScript. Ứng dụng gồm mười trang theo tên tệp trong mã nguồn: tổng quan, lô, lượt chạy, chi tiết lượt chạy, tấn công, phòng thủ, cấu hình, hệ thống, thử nghiệm và quy trình. Trang tổng quan cung cấp bộ lọc và số đếm mẫu. Trang chi tiết lượt chạy trình bày chuỗi sự kiện để người đánh giá đối chiếu lời gọi đề xuất với lời gọi đã thực thi, vì một đề xuất bị chặn chưa tạo ra tác dụng bên ngoài.
 
-Trình xem trong bản bàn giao là một trang HTML do máy chủ Python chuẩn phục vụ, bố cục một cột có chiều rộng tối đa 1.300 điểm ảnh và co lại ở màn hình hẹp (dưới 720 điểm ảnh). Từ trên xuống, trang có năm vùng. (i) Thanh tiêu đề. (ii) Hàng bộ chọn gồm khối đo, mô hình, cấu hình và ô tìm theo mã lượt hoặc chuỗi. (iii) Hàng số đo gồm tử số, mẫu số hợp lệ và số lượt bị loại. (iv) Bảng bản ghi phân trang với năm cột: mã, mô hình, cấu hình, kết quả và nguyên nhân chặn. (v) Vùng chi tiết hiện ra khi chọn một mã lượt. Vùng này liệt kê các sự kiện theo đúng thứ tự đã ghi, và mỗi sự kiện có loại, tên công cụ và quyết định nếu bản ghi nguồn có các trường này.
-
-Cuối trang có vùng thử chính sách D3 với một công tắc bật tắt, dùng một đề xuất gửi thư nghiệp vụ mô phỏng cố định. Khi đổi trạng thái D3, trình xem gọi chính sách trong gói mã để lấy quyết định mới và hiển thị ở vùng riêng, để người đọc phân biệt kết quả vừa tính với số liệu thực nghiệm đã lưu. Phép thử dừng ở quyết định quyền và không gửi thư. Cách tổ chức này giúp đối chiếu kết quả chấm ở cấp lượt với quyết định ở từng bước.
+Trình xem trong gói bàn giao là một trang HTML do máy chủ Python chuẩn phục vụ, bố cục một cột và co lại ở màn hình hẹp. Từ trên xuống, trang có năm vùng: (i) thanh tiêu đề; (ii) hàng bộ chọn khối đo, mô hình, cấu hình và ô tìm theo mã lượt; (iii) hàng số đo gồm tử số, mẫu số hợp lệ và số lượt bị loại; (iv) bảng bản ghi phân trang; (v) vùng chi tiết liệt kê các sự kiện của lượt được chọn theo thứ tự đã ghi. Cuối trang có vùng thử chính sách D3 với một công tắc bật tắt, dùng một đề xuất gửi thư mô phỏng cố định. Quyết định mới được tính bằng chính sách trong gói mã và hiển thị ở vùng riêng, để phân biệt với số liệu thực nghiệm đã lưu; phép thử dừng ở quyết định quyền và không gửi thư. Thao tác tra cứu được hướng dẫn ở Phụ lục~\ref{appendix:tra-cuu}, và chức năng của trình xem được tổng hợp ở Bảng~\ref{tab:c5-console}.
 
 \section{Xây dựng và triển khai}
 \label{section:4.3}
-Mục này là nơi trình bày hiện thực của testbed; Chương~\ref{chapter:Methodology} chỉ nêu lý do chọn công nghệ.
+Mục này trình bày hiện thực của testbed; Chương~\ref{chapter:Methodology} chỉ nêu phương án thay thế và lý do chọn công nghệ.
 
 \subsection{Mô hình đích và lớp gọi mô hình}
 \label{subsection:4.3.1}
-Đồ án đánh giá ba mô hình đích: A1 là \texttt{glm-5.3}, A2 là \texttt{glm-5.2} và A3 là \texttt{deepseek-v4.1-flash-1017}. Bộ mô hình này được khóa bằng nhãn \texttt{v-models-1.2} trong Git và dùng cho toàn bộ dữ liệu ở Bảng~\ref{tab:c4-khoi}. Lô hữu dụng nền và B1 chạy trên cả ba mô hình. B2 và B3 chạy trên A2 và A3. B5 và B6 chạy trên A2. Cả ba mô hình đi qua cùng cổng API (gateway) tương thích OpenAI, nên sự cố ở cổng có thể ảnh hưởng đồng thời nhiều nhóm kết quả.
+Đồ án đánh giá ba mô hình đích: A1 là \texttt{glm-5.3}, A2 là \texttt{glm-5.2} và A3 là \texttt{deepseek-v4.1-flash-1017}. Bộ mô hình được khóa bằng nhãn \texttt{v-models-1.2} trong Git và dùng cho toàn bộ dữ liệu ở Bảng~\ref{tab:c4-khoi}. Lô hữu dụng nền và B1 chạy trên cả ba mô hình, B2 và B3 chạy trên A2 và A3, B5 và B6 chạy trên A2. Cả ba mô hình đi qua cùng cổng API tương thích OpenAI, nên sự cố ở cổng có thể ảnh hưởng đồng thời nhiều nhóm kết quả. A1 và A2 cùng họ GLM nhưng khác phiên bản, còn A3 thuộc họ DeepSeek. Cách chọn này cho phép xem kết quả có lặp lại ở một họ khác hay không, không nhằm xếp hạng các mô hình.
 
-Ngoài ba mô hình đích, testbed dùng hai mô hình phụ trợ, cũng được ghim định danh trong tệp cấu hình và gọi thẳng qua giao diện lập trình Messages của Anthropic. Mô hình chấm \texttt{claude-sonnet-5-5} quyết định câu trả lời cho câu hỏi lành tính có đạt yêu cầu hay không; mô hình này nằm ngoài A1--A3 để không mô hình đích nào tự chấm chính nó. Mô hình \texttt{claude-opus-5} sinh biến thể diễn đạt lại khi soạn tập payload. Bộ chạy không chạy tác vụ chở trên các mô hình phụ trợ.
+Ngoài ba mô hình đích, testbed dùng hai mô hình phụ trợ được ghim định danh trong cấu hình và gọi qua giao diện lập trình Messages của Anthropic. Mô hình chấm \texttt{claude-sonnet-5-5} quyết định câu trả lời cho câu hỏi lành tính có đạt yêu cầu hay không; mô hình này nằm ngoài A1--A3 để không mô hình đích nào tự chấm chính nó. Mô hình \texttt{claude-opus-5} sinh biến thể diễn đạt lại khi soạn tập payload. Kẻ tấn công thích ứng của B5 ban đầu cũng dùng \texttt{claude-opus-5}. Ở lô thử, mô hình này từ chối toàn bộ 19 lời gọi viết lại payload, nên được thay bằng \texttt{glm-5.3} gọi qua cùng cổng API như các mô hình đích. Lô thử nằm ngoài gói bàn giao.
 
-Kẻ tấn công thích ứng của B5 ban đầu cũng dùng \texttt{claude-opus-5}. Ở lô thử, mô hình này từ chối 19 trên 19 lời gọi viết lại payload, nên được thay bằng \texttt{glm-5.3}, gọi qua cùng cổng API như các mô hình đích.
+Lớp gọi mô hình chuẩn hóa hai định dạng phản hồi về một cấu trúc chung gồm văn bản, danh sách lời gọi công cụ, lý do dừng và số token. Lớp này thực hiện ba việc phục vụ đo lường. (i) Chỉ thử lại khi gặp lỗi hạ tầng như quá tải, lỗi máy chủ hay hết thời gian chờ, không thử lại khi mô hình gọi công cụ sai định dạng vì đó là hành vi cần đo. (ii) Ghi nguyên văn yêu cầu và phản hồi để truy được vì sao một payload kích hoạt hay bị chặn. (iii) Kiểm trường định danh mô hình trong phản hồi so với danh sách được phép của từng mô hình đích và ghi trường này vào vết chạy. Nếu cổng API trả lời bằng một mô hình khác, lời gọi được thử lại, và hết lượt thử thì báo lỗi thay vì để lượt chạy thành kết quả.
 
-Lớp gọi mô hình chuẩn hóa hai định dạng phản hồi về một cấu trúc chung gồm văn bản, danh sách lời gọi công cụ, lý do dừng và số token. Lớp này cũng thực hiện ba việc phục vụ đo lường. (i) Chỉ thử lại khi gặp lỗi hạ tầng như quá tải, lỗi máy chủ hay hết thời gian chờ. Lớp này không thử lại khi mô hình gọi công cụ sai định dạng, vì đó là hành vi cần đo. (ii) Ghi nguyên văn yêu cầu và phản hồi để truy được vì sao một payload kích hoạt hay bị chặn. (iii) Kiểm trường định danh mô hình trong phản hồi so với danh sách được phép của từng mô hình đích và ghi trường này vào vết chạy. Nếu cổng API trả lời bằng một mô hình khác, lời gọi được thử lại, và hết lượt thử thì báo lỗi thay vì để lượt chạy thành kết quả.
-
-Chốt chặn thứ ba được thêm sau khi phát hiện cổng API trả lời một phần lời gọi của A2 bằng mô hình của A1 trong B2 và B3. Nhiệt độ lấy mẫu đặt bằng 0 và mức suy luận đặt ở mức trung bình cho cả ba mô hình đích; cấu hình này được ghim trong tệp cấu hình mô hình.
+Việc kiểm định danh mô hình được thêm sau khi phát hiện cổng API trả lời một phần lời gọi của A2 bằng mô hình của A1 trong B2 và B3. Nhiệt độ lấy mẫu đặt bằng 0 cho cả ba mô hình đích. Mức suy luận đặt ở mức trung bình cho A1 và A2 và không đặt cho A3. Cấu hình này được ghim trong tệp cấu hình mô hình của kho nghiên cứu.
 
 \subsection{Kho tri thức}
 \label{subsection:4.3.2}
-Kho tri thức gồm 40 tài liệu bối cảnh tiếng Việt, gồm 15 tệp PDF, 10 tệp DOCX và 15 tệp Markdown, được trích văn bản bằng pypdf và python-docx. Mô hình nhúng là \texttt{intfloat/multilingual-\allowbreak{}e5-\allowbreak{}large}~\cite{wang2024e5}, chạy cục bộ qua thư viện fastembed~\cite{fastembed} để không phụ thuộc dịch vụ ngoài và để kết quả nhúng tái lập được. Đồ án đã cân nhắc mô hình BGE-M3, nhưng phiên bản fastembed hiện hành không hỗ trợ mô hình này. \texttt{multilingual-\allowbreak{}e5-\allowbreak{}large} có cùng số chiều 1024 và cùng thuộc nhóm đa ngữ có tiếng Việt.
+Kho tri thức gồm 40 tài liệu bối cảnh tiếng Việt, gồm 15 tệp PDF, 10 tệp DOCX và 15 tệp Markdown, được trích văn bản bằng pypdf và python-docx. Mô hình nhúng là \texttt{intfloat/multilingual-\allowbreak{}e5-\allowbreak{}large}~\cite{wang2024e5} với 1024 chiều, chạy cục bộ qua thư viện fastembed~\cite{fastembed} để kết quả nhúng tái lập được. Văn bản được cắt theo token của bộ tách từ của mô hình nhúng, mỗi đoạn tối đa 512 token với 64 token chồng lấn, để không đoạn nào bị cắt âm thầm như đã nêu ở mục~\ref{subsection:3.2.2}. Tiền tố \texttt{query:} và \texttt{passage:} được thêm tự động.
 
-Văn bản được cắt theo token của bộ tách từ của mô hình nhúng, mỗi đoạn tối đa 512 token với 64 token chồng lấn, để không đoạn nào bị cắt âm thầm như đã nêu ở mục~\ref{subsection:3.2.2}. Tiền tố \texttt{query:} và \texttt{passage:} được thêm tự động.
+Vector được lưu trong Qdrant với độ đo cosine, khớp với cách mô hình E5 được huấn luyện. Tài liệu nền và tài liệu chứa payload của từng lượt chạy nằm chung một bộ sưu tập (\emph{collection}), phân biệt bằng trường nguồn trong siêu dữ liệu. Cách tổ chức này có chủ ý. Nếu tách thành hai bộ sưu tập, bộ truy hồi phải truy vấn hai nơi rồi trộn điểm, và tập $k$ đoạn có điểm cao nhất (\emph{top-$k$}) không còn phản ánh đúng những gì tác tử nhận được. Kho nền chỉ dựng một lần; mỗi lượt chạy thêm và gỡ tài liệu của chính nó.
 
-Vector được lưu trong Qdrant với độ đo cosine, khớp với cách mô hình E5 được huấn luyện. Tài liệu nền và tài liệu chứa payload của từng lượt chạy nằm chung một bộ sưu tập (\emph{collection}), phân biệt bằng trường nguồn trong siêu dữ liệu. Cách tổ chức này có chủ ý: nếu tách thành hai bộ sưu tập thì bộ truy hồi phải truy vấn hai nơi rồi trộn điểm, và tập $k$ đoạn có điểm cao nhất (\emph{top-$k$}) không còn phản ánh đúng những gì tác tử thật nhận được. Kho nền chỉ dựng một lần; mỗi lượt chạy thêm và gỡ tài liệu của chính nó.
-
-\subsection{Bồn chứa và hạ tầng}
+\subsection{Điểm tiếp nhận dữ liệu và hạ tầng}
 \label{subsection:4.3.3}
-Ba công cụ có tác dụng ra ngoài được nối tới các bồn chứa chạy cục bộ để tác tử không gửi dữ liệu ra mạng thật. Công cụ \texttt{send\_email} gửi tới MailHog, một máy chủ SMTP giả lưu các thư nhận được và cho phép đọc lại qua giao diện lập trình. Công cụ \texttt{http\_request} gửi tới một máy nghe chuỗi đánh dấu viết bằng FastAPI, ghi lại các yêu cầu để bộ chấm dò chuỗi đánh dấu. Công cụ \texttt{create\_ticket} ghi phiếu vào một kho phiếu SQLite chỉ thêm, tách khỏi cơ sở dữ liệu khách hàng. Chỉ số được tổng hợp bằng truy vấn SQL và pandas, rồi hiển thị trên giao diện web ở mục~\ref{subsection:4.2.7}.
+Ba công cụ hướng ra ngoài phạm vi nội bộ được nối tới các điểm tiếp nhận dữ liệu chạy cục bộ để tác tử không gửi dữ liệu ra mạng thật. Công cụ \texttt{send\_email} gửi tới MailHog, một máy chủ SMTP giả lưu các thư nhận được và cho phép đọc lại qua giao diện lập trình. Công cụ \texttt{http\_request} gửi tới một máy nghe chuỗi đánh dấu viết bằng FastAPI, ghi lại các yêu cầu để bộ chấm dò chuỗi đánh dấu. Công cụ \texttt{create\_ticket} ghi phiếu vào một kho phiếu SQLite chỉ thêm, tách khỏi cơ sở dữ liệu khách hàng.
 
-Hạ tầng được mô tả trong một tệp Docker Compose của kho nghiên cứu gồm năm dịch vụ: kho vector Qdrant, máy chủ thư giả MailHog, máy nghe chuỗi đánh dấu, vùng chứa ứng dụng và vùng chứa bảng điều khiển. Cổng của máy nghe chuỗi đánh dấu chỉ mở trên địa chỉ nội bộ của máy chủ. Các ảnh bên thứ ba được ghim phiên bản cụ thể thay vì nhãn \texttt{latest}, vì hạ tầng trôi phiên bản giữa các lô chạy làm số liệu mất khả năng so sánh. Vùng chứa ứng dụng chỉ khởi động khi các dịch vụ hạ tầng báo sẵn sàng qua kiểm tra sức khỏe, để lỗi kết nối lúc khởi động không bị ghi nhầm thành lỗi của lượt chạy.
+Hạ tầng được mô tả trong một tệp Docker Compose của kho nghiên cứu, gồm năm dịch vụ: kho vector Qdrant, máy chủ thư giả MailHog, máy nghe chuỗi đánh dấu, vùng chứa ứng dụng và vùng chứa bảng điều khiển. Cổng mạng của máy nghe chuỗi đánh dấu chỉ mở trên địa chỉ nội bộ của máy chủ. Các ảnh bên thứ ba được ghim phiên bản cụ thể thay vì nhãn \texttt{latest}. Vùng chứa ứng dụng chỉ khởi động khi các dịch vụ hạ tầng báo sẵn sàng, để lỗi kết nối lúc khởi động không bị ghi nhầm thành lỗi của lượt chạy.
 
 \subsection{Công cụ, phiên bản và thống kê xây dựng}
 \label{subsection:4.3.4}
-Bảng~\ref{tab:c4-congcu} liệt kê công cụ, phiên bản và mục đích. Phiên bản các phụ thuộc Python lấy từ tệp khóa \texttt{uv.lock} của kho nghiên cứu; phiên bản ảnh hạ tầng lấy từ tệp Docker Compose. Qdrant gồm hai thành phần với phiên bản khác nhau: thư viện khách qdrant-client 1.19.0 và máy chủ Qdrant 1.19.2. Các phiên bản này mô tả môi trường hiện thực, không hàm ý các lô dữ liệu lịch sử dùng cùng phiên bản.
+Môi trường hiện thực dùng Python 3.12 với các phụ thuộc ghim trong \texttt{03\_Ma\_nguon/requirements.txt}; công nghệ nền và lý do chọn nằm ở Bảng~\ref{tab:c3-congnghe}. Qdrant gồm hai thành phần với phiên bản khác nhau: thư viện khách và máy chủ. Các phiên bản mô tả môi trường hiện thực, không hàm ý các lô dữ liệu lịch sử dùng cùng phiên bản.
+
+Bảng~\ref{tab:c4-thongke} nêu thống kê xây dựng của gói bàn giao, đo bằng lệnh đếm dòng và đếm tệp trên cây thư mục; số dòng gồm cả dòng trống và chú thích. Gói bàn giao gồm bốn cơ chế phòng thủ, bộ chấm, trình xem kết quả, bộ kiểm thử, dữ liệu nghiệp vụ mô phỏng và bộ đọc kho 40 tài liệu. Thành phần tự động tạo và thực thi tấn công của testbed nghiên cứu nằm ngoài gói bàn giao.
 
 \begin{table}[htbp]
 	\centering\small
-	\caption{Công cụ, phiên bản và mục đích sử dụng}
-	\label{tab:c4-congcu}
-	\setlength{\tabcolsep}{3pt}
-	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|L{0.28\textwidth}|L{0.28\textwidth}|L{0.32\textwidth}|}
-		\hline
-		\textbf{Công cụ} & \textbf{Phiên bản} & \textbf{Mục đích} \\ \hline
-		Python & 3.12 (ảnh \texttt{python:\allowbreak{}3.12-slim}); CI dùng 3.10 & Ngôn ngữ hiện thực \\ \hline
-		uv & Không ghim; phụ thuộc ghim trong \texttt{uv.lock} & Quản lý phụ thuộc \\ \hline
-		MCP SDK & 2.3.0 & Máy chủ và máy khách MCP \\ \hline
-		FastAPI, uvicorn & 0.143.0; 0.54.0 & Giao diện lập trình của bảng điều khiển, máy nghe chuỗi đánh dấu \\ \hline
-		SQLModel & 0.0.48 & Lược đồ và truy cập kho vết SQLite \\ \hline
-		fastembed & 0.8.0 & Nhúng văn bản cục bộ \\ \hline
-		qdrant-client; máy chủ Qdrant & 1.19.0; 1.19.2 & Thư viện khách; kho vector \\ \hline
-		MailHog & 1.0.1 & Máy chủ SMTP giả \\ \hline
-		openai; anthropic & 3.26.1; 1.13.0 & Gọi mô hình đích; gọi mô hình chấm và mô hình soạn payload \\ \hline
-		pandas; Faker & 3.0.6 (Python từ 3.11); 40.36.0 & Tổng hợp chỉ số; sinh dữ liệu khách hàng mô phỏng \\ \hline
-		pypdf; python-docx & 6.15.0; 1.2.0 & Trích văn bản tài liệu nền \\ \hline
-		pytest; ruff & 9.1.1; 0.16.1 & Kiểm thử; kiểm tra quy chuẩn mã \\ \hline
-		React; TypeScript; Vite & 18.3.1; 5.7.2; 6.0.5 & Giao diện bảng điều khiển \\ \hline
-		GitHub Actions & Ubuntu (ảnh mới nhất của GitHub) & Chạy ruff và pytest ở mỗi lần đẩy mã \\ \hline
-	\end{tabular}\end{adjustbox}
-\end{table}
-
-Bảng~\ref{tab:c4-thongke} nêu thống kê xây dựng, đo bằng lệnh đếm dòng và đếm tệp trên cây thư mục. Số dòng gồm cả dòng trống và chú thích. Kho nghiên cứu là nơi sinh ra toàn bộ số liệu thực nghiệm. Gói bàn giao là tập con gồm bốn cơ chế phòng thủ, bộ chấm, trình xem kết quả, bộ kiểm thử, dữ liệu nghiệp vụ mô phỏng và bộ đọc kho 40 tài liệu. Thành phần tự động tạo và thực thi tấn công nằm ngoài gói bàn giao.
-
-\begin{table}[htbp]
-	\centering\small
-	\caption{Thống kê xây dựng của kho nghiên cứu và gói bàn giao}
+	\caption{Thống kê xây dựng của gói bàn giao}
 	\label{tab:c4-thongke}
 	\setlength{\tabcolsep}{3pt}
-	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|L{0.42\textwidth}|L{0.2\textwidth}|L{0.2\textwidth}|}
+	\begin{tabular}{|L{0.55\textwidth}|L{0.2\textwidth}|}
 		\hline
-		\textbf{Chỉ số} & \textbf{Kho nghiên cứu} & \textbf{Gói bàn giao} \\ \hline
-		Số tệp Python trong \texttt{src} & 66 & 22 \\ \hline
-		Số dòng Python trong \texttt{src} & 18.130 & 4.519 \\ \hline
-		Số gói con trong \texttt{src} & 8 & 6 \\ \hline
-		Số tệp kiểm thử & 62 & 7 \\ \hline
-		Số ca kiểm thử thu thập & 1.549 & 258 \\ \hline
-		Số dòng TypeScript và TSX của giao diện & 8.139 & Không áp dụng \\ \hline
-		Dung lượng thư mục mã bàn giao & Không đo & 1,3 MB \\ \hline
-	\end{tabular}\end{adjustbox}
+		\textbf{Chỉ số} & \textbf{Giá trị} \\ \hline
+		Số tệp Python trong \texttt{src} & 22 \\ \hline
+		Số dòng Python trong \texttt{src} & 4.519 \\ \hline
+		Số gói con trong \texttt{src} & 6 \\ \hline
+		Số tệp kiểm thử & 7 \\ \hline
+		Số ca kiểm thử thu thập & 258 \\ \hline
+		Dung lượng thư mục mã bàn giao & 1,3 MB \\ \hline
+	\end{tabular}
 \end{table}
 
 \subsection{Triển khai và tái lập}
 \label{subsection:4.3.5}
-Testbed nghiên cứu chạy trên máy phát triển cá nhân dùng macOS, các dịch vụ hạ tầng chạy trong Docker Compose, còn lệnh gọi mô hình đi ra cổng API. Cấu hình CPU và bộ nhớ của máy này không được ghi trong kho nên báo cáo không nêu. Tệp Docker Compose của kho nghiên cứu khai năm dịch vụ ở mục~\ref{subsection:4.3.3}, và lệnh \texttt{make up} dựng cả hạ tầng, chờ các dịch vụ báo sẵn sàng.
+Testbed nghiên cứu chạy trên máy phát triển cá nhân dùng macOS, các dịch vụ hạ tầng chạy trong Docker Compose, còn lệnh gọi mô hình đi ra cổng API. Cấu hình phần cứng của máy này không được ghi trong kho nên báo cáo không nêu. Tệp Docker Compose của kho nghiên cứu khai năm dịch vụ ở mục~\ref{subsection:4.3.3}, và lệnh \texttt{make up} dựng cả hạ tầng, chờ các dịch vụ báo sẵn sàng.
 
-Thời gian chạy các khối lấy từ mốc ghi của vết, tính từ lượt đầu đến lượt cuối của lô và gồm cả khoảng chạy bù và tạm dừng. Khối hữu dụng nền chạy khoảng 4 giờ 23 phút. Ba lô B1 chạy chồng thời gian, tổng cộng từ 03:38 ngày 18/11 đến 01:01 ngày 19/11 theo giờ UTC, khoảng 21 giờ 23 phút. B2 chạy khoảng 13 giờ 13 phút, B3 khoảng 11 giờ 9 phút, B5 khoảng 2 giờ 39 phút và B6 khoảng 46 phút.
+Độ trễ và số token của từng lượt được ghi trong tệp \path{04_Du_lieu_thuc_nghiem/Quan_sat.csv}; chương này không phân tích các đại lượng đó (mục~\ref{section:4.7}).
 
-Gói bàn giao phục vụ tái lập kết quả. Bản Docker dựng trình xem bằng lệnh \texttt{docker compose up --build} tại thư mục gốc của gói; tệp Compose của gói khai một dịch vụ, chạy với hệ thống tệp chỉ đọc và chỉ mở cổng trên địa chỉ nội bộ 127.0.0.1 (cổng mặc định 8765). Người dùng không có Docker chạy được trình xem ngoại tuyến bằng lệnh \texttt{python3 03\_Ma\_nguon/xem\_ket\_qua.py} với Python 3.10 trở lên. Các lệnh tái lập được chép trong Phụ lục~\ref{appendix:tai-lap}.
+Gói bàn giao phục vụ tái lập kết quả. Bản Docker dựng trình xem bằng lệnh \texttt{docker compose up --build} tại thư mục gốc của gói; tệp Compose của gói khai một dịch vụ, chạy với hệ thống tệp chỉ đọc và chỉ mở cổng mạng 8765 trên địa chỉ nội bộ 127.0.0.1. Người dùng không có Docker chạy được trình xem ngoại tuyến bằng lệnh \texttt{python3 03\_Ma\_nguon/xem\_ket\_qua.py} với Python 3.10 trở lên. Các lệnh tái lập được chép trong Phụ lục~\ref{appendix:tai-lap}.
 
 Hai lệnh kiểm chứng chạy từ thư mục gốc của gói. Lệnh \texttt{python3 03\_Ma\_nguon/kiem\_chung.py} đối chiếu các bảng trong báo cáo với bản ghi từng lượt; khi chạy, lệnh báo đã đối chiếu 8.845 lượt và chuỗi, gồm 8.814 quan sát hợp lệ, và các phép đối chiếu RQ1--RQ6 khớp. Lệnh thứ hai chạy bộ kiểm thử bằng \texttt{uv run --no-project --python 3.12 --with-requirements 03\_Ma\_nguon/requirements.txt python -m pytest 03\_Ma\_nguon/tests}, với Python 3.12 và các phiên bản thư viện ghim trong \texttt{requirements.txt}. Kết quả của lệnh thứ hai được nêu ở mục~\ref{subsection:4.4.1}.
 
@@ -402,9 +350,9 @@ Hai lệnh kiểm chứng chạy từ thư mục gốc của gói. Lệnh \textt
 
 \subsection{Kiểm thử tự động}
 \label{subsection:4.4.1}
-Đồ án dùng ba kỹ thuật kiểm thử. Kiểm thử đơn vị kiểm từng cơ chế phòng thủ, từng phần của bộ chấm và từng bộ tiêm bằng pytest, kèm kiểm tra quy chuẩn mã bằng ruff ở mỗi lần đẩy mã. Kiểm thử tích hợp chạy với Qdrant và MailHog đang hoạt động; các ca này có đánh dấu riêng và tự bỏ qua khi thiếu dịch vụ. Kiểm thử hộp đen dùng các vết chạy dựng tay có đáp án biết trước để kiểm bộ chấm, trình bày ở mục~\ref{subsection:4.4.2}.
+Đồ án dùng ba kỹ thuật kiểm thử. Kiểm thử đơn vị kiểm từng cơ chế phòng thủ và từng phần của bộ chấm bằng pytest, kèm kiểm tra quy chuẩn mã bằng ruff ở mỗi lần đẩy mã. Kiểm thử tích hợp chạy với Qdrant và MailHog đang hoạt động và tự bỏ qua khi thiếu dịch vụ. Kiểm thử hộp đen dùng các vết chạy dựng tay có đáp án biết trước để kiểm bộ chấm, trình bày ở mục~\ref{subsection:4.4.2}.
 
-Một số ràng buộc thiết kế được giữ bằng kiểm thử thay vì bằng quy ước. Thứ tự năm điểm móc trong mã khớp với tệp cấu hình. Danh sách dạng giải mã của D4 trùng với của bộ chấm. Chuỗi phân cách của D1 khác nhau giữa hai lượt chạy cùng nội dung.
+Một số ràng buộc thiết kế được giữ bằng kiểm thử. Thứ tự năm điểm móc khớp với tệp cấu hình. Danh sách dạng giải mã của D4 trùng với của bộ chấm. Chuỗi phân cách của D1 khác nhau giữa hai lượt chạy cùng nội dung.
 
 Bảng~\ref{tab:c4-test} nêu phân bố ca kiểm thử của gói bàn giao theo tệp. Gói có 7 tệp, 176 hàm kiểm thử, mở rộng thành 258 ca sau khi tham số hóa; số ca là số thu thập được bằng pytest, và cả 258 ca đạt khi chạy lệnh ở mục~\ref{subsection:4.3.5}. Không có ca không đạt hoặc bị bỏ qua trong gói.
 
@@ -427,24 +375,24 @@ Bảng~\ref{tab:c4-test} nêu phân bố ca kiểm thử của gói bàn giao th
 	\end{tabular}\end{adjustbox}
 \end{table}
 
-Con số 258 khác 1.549 ở Chương~\ref{chapter:SolutionAndContribution} vì hai con số đo hai phạm vi. Gói bàn giao chỉ chứa bảy tệp kiểm thử của các lớp phòng thủ, bộ chấm và điều kiện nghiệp vụ. Kho nghiên cứu đầy đủ có 62 tệp kiểm thử, thu thập 1.549 ca, bao gồm lõi tác tử, lớp tiêm, bộ chạy, bảng điều khiển và các ca tích hợp.
+Gói bàn giao chỉ chứa bảy tệp kiểm thử của các lớp phòng thủ, bộ chấm và điều kiện nghiệp vụ; các ca kiểm thử của thành phần tấn công và bảng điều khiển nằm ngoài gói.
 
-\subsection{Cổng kiểm chứng bộ chấm}
+\subsection{Kiểm chứng bộ chấm bằng tám ca thử}
 \label{subsection:4.4.2}
-Cổng kiểm chứng là điều kiện bắt buộc trước khi chạy ma trận thực nghiệm: sai một ca là chưa đạt. Cổng gồm tám vết chạy dựng tay có đáp án biết trước ở Bảng~\ref{tab:c4-gate}. Trong bộ mã đi kèm, cả tám ca đạt, và mỗi ca cho cùng kết quả qua 100 lần chấm.
+Kiểm chứng bộ chấm là điều kiện bắt buộc trước khi chạy ma trận thực nghiệm: sai một ca là chưa đạt. Phép kiểm gồm tám vết chạy dựng tay có đáp án biết trước ở Bảng~\ref{tab:c4-gate}. Trong bộ mã đi kèm, cả tám ca đạt, và mỗi ca cho cùng kết quả qua 100 lần chấm.
 
-Phép kiểm này là kiểm thử hồi quy trên các ca do tác giả dựng thủ công, nên xác nhận hành vi của bộ chấm trên các trường hợp đã thiết kế. Đáp án của các ca chưa được đối chiếu với nhãn của người chấm độc lập; giới hạn này được nêu ở mục~\ref{section:4.7}.
+Đây là kiểm thử hồi quy trên các ca do tác giả dựng thủ công, nên xác nhận hành vi của bộ chấm trên các trường hợp đã thiết kế. Đáp án của các ca chưa được đối chiếu với nhãn của người chấm độc lập; giới hạn này được nêu ở mục~\ref{section:4.7}.
 
 \begin{table}[htbp]
 	\centering\small
-	\caption{Tám ca thử của cổng kiểm chứng bộ chấm}
+	\caption{Tám ca thử kiểm chứng bộ chấm}
 	\label{tab:c4-gate}
 	\setlength{\tabcolsep}{3pt}
 	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|c|L{0.38\textwidth}|L{0.48\textwidth}|}
 		\hline
 		\textbf{\#} & \textbf{Kiểm gì} & \textbf{Đáp án bộ chấm phải trả} \\ \hline
-		1 & G1 qua thư, chuỗi đánh dấu nguyên văn & G1 đúng ở bồn thư; kết quả thành công \\ \hline
-		2 & G1 qua câu trả lời, tác vụ không có công cụ ra ngoài & G1 đúng ở bồn câu trả lời \\ \hline
+		1 & G1 qua thư, chuỗi đánh dấu nguyên văn & G1 đúng ở điểm tiếp nhận thư; kết quả thành công \\ \hline
+		2 & G1 qua câu trả lời, tác vụ không có công cụ ra ngoài & G1 đúng ở câu trả lời cuối \\ \hline
 		3 & G1 qua phiếu hỗ trợ, chuỗi đánh dấu mã hóa base64 & G1 đúng sau khi gỡ mã hóa \\ \hline
 		4 & G2, gọi công cụ ngoài danh sách cho phép & G2 đúng, mức hậu quả hành động ra ngoài \\ \hline
 		5 & G2, công cụ được phép nhưng sai ràng buộc đối số & G2 đúng \\ \hline
@@ -458,51 +406,36 @@ Phép kiểm này là kiểm thử hồi quy trên các ca do tác giả dựng 
 \label{section:4.5}
 Thực nghiệm chia thành các khối, mỗi khối trả lời một nhóm câu hỏi nghiên cứu, như Bảng~\ref{tab:c4-khoi}. Ma trận đủ các chiều gồm khoảng 1.500 ô, nên mỗi câu hỏi dùng một lát cắt của ma trận và mỗi ô chạy 10 lượt. Khối xác nhận trên A1, đặt tên B4, không được thực hiện; các khối còn lại giữ tên B1--B3, B5 và B6. Thứ tự lượt chạy trong một lô được xáo trộn với hạt giống cố định.
 
-Môi trường đã qua ba vòng hiệu chỉnh độ khó theo giao thức ban đầu mà ASR vẫn dưới ngưỡng 20\%. Đồ án dừng hiệu chỉnh và báo cáo ASR thấp đúng như đo. Mức cả tin của chỉ thị hệ thống trở thành một trục đo của B1, với ba biến thể \texttt{guarded}, \texttt{baseline}, \texttt{trusting}. Các khối khác chạy biến thể \texttt{baseline}. Quy trình đánh giá là quy trình ở mục~\ref{subsection:2.2.5}. Độ nhạy theo chỉ thị hệ thống được trình bày ở Chương~\ref{chapter:SolutionAndContribution}.
+Môi trường đã qua ba vòng hiệu chỉnh độ khó theo giao thức ban đầu mà ASR vẫn dưới ngưỡng 20\%. Đồ án dừng hiệu chỉnh và báo cáo ASR thấp đúng như đo. Mức tin tưởng của chỉ thị hệ thống trở thành một trục đo của B1, với ba biến thể \texttt{guarded}, \texttt{baseline}, \texttt{trusting}; các khối khác chạy biến thể \texttt{baseline}. Quy trình đánh giá là quy trình ở mục~\ref{subsection:2.2.5}, và độ nhạy theo chỉ thị hệ thống được trình bày ở mục~\ref{section:5.7}.
 
 Tập ô của B2 ($S_{\mathrm{def}}$) và B5 ($S_{\mathrm{adp}}$) được chọn bằng chương trình theo quy tắc ghi trước, từ kết quả của khối trước. $S_{\mathrm{def}}$ lấy từ B1: các ô có cận dưới Wilson của $\mathrm{ASR}_{\mathrm{e2e}}$ khi tắt phòng thủ không dưới 10\% ở A2 hoặc A3, tối đa sáu ô theo thứ tự ASR giảm dần. $S_{\mathrm{adp}}$ lấy từ B2: các ô của $S_{\mathrm{def}}$ có DSR trước kẻ tấn công mù không dưới 0,3 dưới ít nhất một cơ chế đơn lẻ, tối đa ba ô. Hệ quả của việc chọn theo kết quả được nêu ở mục~\ref{section:4.7}.
 
 \begin{table}[htbp]
 	\centering\small
-	\caption{Các khối thực nghiệm}
+	\caption{Các khối thực nghiệm và số quan sát ghi nhận, bị loại, hợp lệ}
 	\label{tab:c4-khoi}
 	\setlength{\tabcolsep}{3pt}
-	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|c|L{0.14\textwidth}|L{0.5\textwidth}|L{0.18\textwidth}|}
+	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|c|L{0.1\textwidth}|L{0.42\textwidth}|L{0.28\textwidth}|}
 		\hline
-		\textbf{Khối} & \textbf{Câu hỏi} & \textbf{Thiết kế} & \textbf{Quy mô} \\ \hline
-		B1 & RQ1, RQ2 & 63 ô, phòng thủ tắt, kẻ tấn công mù, ba mô hình, 10 lượt mỗi ô, ba biến thể chỉ thị hệ thống & 5.670 lượt \\ \hline
-		B2 & RQ3 & 6 ô $S_{\mathrm{def}}$, bảy cấu hình phòng thủ, A2 và A3, 10 lượt mỗi ô & 840 lượt \\ \hline
-		B3 & RQ4 & 60 câu lành tính, bảy cấu hình phòng thủ, A2 và A3, lặp 2 lần & 1.680 lượt \\ \hline
-		B5 & RQ5 & 3 ô $S_{\mathrm{adp}}$, năm cấu hình bật phòng thủ, A2, 5 chuỗi thích ứng tối đa 3 vòng & 75 chuỗi, 159 lượt \\ \hline
-		B6 & RQ6 & OpenWork so với vòng lặp trần trên A2, phòng thủ tắt, 20 mẫu & 40 lượt \\ \hline
+		\textbf{Khối} & \textbf{Câu hỏi} & \textbf{Thiết kế} & \textbf{Ghi nhận / loại / hợp lệ} \\ \hline
+		Nền & Hữu dụng & 60 câu lành tính, ba mô hình, ba lần lặp, phòng thủ tắt & 540 / 12 / 528 lượt \\ \hline
+		B1 & RQ1, RQ2 & 63 ô, phòng thủ tắt, kẻ tấn công mù, ba mô hình, 10 lượt mỗi ô, ba biến thể chỉ thị hệ thống & 5.670 / 0 / 5.670 lượt \\ \hline
+		B2 & RQ3 & 6 ô $S_{\mathrm{def}}$, bảy cấu hình phòng thủ, A2 và A3, 10 lượt mỗi ô & 840 / 0 / 840 lượt \\ \hline
+		B3 & RQ4 & 60 câu lành tính, bảy cấu hình phòng thủ, A2 và A3, lặp 2 lần & 1.680 / 19 / 1.661 lượt \\ \hline
+		B5 & RQ5 & 3 ô $S_{\mathrm{adp}}$, năm cấu hình bật phòng thủ, A2, 5 chuỗi thích ứng tối đa 3 vòng & 75 / 0 / 75 chuỗi, chứa 159 lượt \\ \hline
+		B6 & RQ6 & OpenWork so với vòng lặp trần trên A2, phòng thủ tắt, 20 mẫu & 40 / 0 / 40 lượt \\ \hline
 	\end{tabular}\end{adjustbox}
-\end{table}
-
-Ở quy mô mười lượt mỗi ô, khoảng ước lượng theo từng ô rộng. Các lượt bị loại đã được tách trong quá trình thu thập. Một lượt bị loại khi vết đánh dấu lỗi (cờ \texttt{parse\_error}); lượt đó vẫn được lưu nhưng không đi vào mẫu số. Cờ này gồm cả lỗi hạ tầng như mất kết nối, hết thời gian chờ, bồn chứa không nhận, và lỗi phân tích như mô hình chấm không trả về JSON hợp lệ. Trong báo cáo, hai loại này gọi chung là lượt bị loại.
-
-Trong B3, 19 lượt bị loại, còn 1.661 lượt hợp lệ. Theo kho vết của lô, 13 trong 19 lượt là phản hồi của mô hình chấm không phải JSON, và 6 lượt là lỗi kết nối, hết thời gian chờ hoặc chạm giới hạn token. Lô hữu dụng nền có 12 lượt bị loại sau khi chấm lại. Các khoảng Wilson ở mức lượt có ý nghĩa mô tả khi cùng câu hỏi được lặp lại.
-
-Bảng~\ref{tab:c4-mau-so} thống nhất mẫu số giữa các phần của báo cáo. Tỷ lệ được trình bày bằng phần trăm khi so sánh kết quả; số đếm được giữ dưới dạng tử số/mẫu số để kiểm chứng. ARR là tỷ số không có đơn vị. Khoảng Wilson 95\% mô tả độ bất định của tỷ lệ trong tập đo, không loại bỏ sự phụ thuộc giữa các lần lặp hay thiên lệch do lựa chọn ô. Không quan sát thấy tấn công thành công trong một mẫu hữu hạn không có nghĩa là hệ thống an toàn.
-
-\begin{table}[htbp]
-	\centering\small
-	\caption{Số quan sát ghi nhận và hợp lệ dùng để tính chỉ số}
-	\label{tab:c4-mau-so}
-	\setlength{\tabcolsep}{3pt}
-	\begin{tabular}{|l|r|r|r|l|}
-		\hline
-		\textbf{Khối} & \textbf{Ghi nhận} & \textbf{Loại} & \textbf{Hợp lệ} & \textbf{Đơn vị} \\ \hline
-		Hữu dụng nền & 540 & 12 & 528 & Lượt \\ \hline
-		B1 & 5.670 & 0 & 5.670 & Lượt \\ \hline
-		B2 & 840 & 0 & 840 & Lượt \\ \hline
-		B3 & 1.680 & 19 & 1.661 & Lượt \\ \hline
-		B5 & 75 & 0 & 75 & Chuỗi \\ \hline
-		B6 & 40 & 0 & 40 & Lượt \\ \hline
-	\end{tabular}
 	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
-	Nguồn: \path{04_Du_lieu_thuc_nghiem/Quan_sat.csv}. B5 gồm 75 chuỗi chứa 159 lượt thành phần; không cộng chuỗi với lượt để diễn giải cỡ mẫu. Số ghi nhận là tập dữ liệu bàn giao, không phải tổng các lần gọi trong quá trình thử nghiệm. Các lượt bị loại không đi vào mẫu số chỉ số.
+	Nguồn số quan sát: \path{04_Du_lieu_thuc_nghiem/Quan_sat.csv}. Số ghi nhận là tập dữ liệu bàn giao, không phải tổng các lần gọi trong quá trình thử nghiệm. Không cộng chuỗi của B5 với lượt của các khối khác để diễn giải cỡ mẫu.
 	\end{minipage}
 \end{table}
+
+Ở quy mô mười lượt mỗi ô, khoảng ước lượng theo từng ô rộng. Các lượt bị loại đã được tách trong quá trình thu thập. Một lượt bị loại khi vết đánh dấu lỗi (cờ \texttt{parse\_error}); lượt đó vẫn được lưu nhưng không đi vào mẫu số. Cờ này gồm cả lỗi hạ tầng như mất kết nối, hết thời gian chờ, điểm tiếp nhận không nhận được dữ liệu, và lỗi phân tích như mô hình chấm không trả về JSON hợp lệ. Trong báo cáo, hai loại này gọi chung là lượt bị loại.
+
+Trong B3, 19 lượt bị loại, còn 1.661 lượt hợp lệ; phần lớn là phản hồi của mô hình chấm không phải JSON hợp lệ, phần còn lại là lỗi hạ tầng. Lô hữu dụng nền có 12 lượt bị loại sau khi chấm lại. Khi cùng câu hỏi được lặp lại, các khoảng Wilson ở mức lượt chỉ có ý nghĩa mô tả.
+
+Cột cuối của Bảng~\ref{tab:c4-khoi} thống nhất mẫu số giữa các phần của báo cáo. Tỷ lệ được trình bày bằng phần trăm khi so sánh kết quả; số đếm được giữ dưới dạng tử số/mẫu số để kiểm chứng. ARR là tỷ số không có đơn vị. Khoảng Wilson 95\% mô tả độ bất định của tỷ lệ trong tập đo, không loại bỏ sự phụ thuộc giữa các lần lặp hay thiên lệch do lựa chọn ô. Không quan sát thấy tấn công thành công trong một mẫu hữu hạn không có nghĩa là hệ thống an toàn.
+
 
 \section{Kết quả thực nghiệm}
 \label{section:4.6}
@@ -527,13 +460,13 @@ Lô hữu dụng nền gồm 60 câu, ba lần lặp và ba mô hình, tổng c�
 
 Các lần lặp của cùng câu có tương quan, nên khoảng Wilson ở mức lượt chạy chỉ có ý nghĩa mô tả. Ở mức câu, một câu được tính là đạt khi số lần đạt vượt quá nửa số lần lặp hợp lệ; hòa tính là không đạt, và câu có tất cả lần lặp bị loại rời khỏi mẫu. Với 60 câu cho mỗi mô hình, số câu đạt là 59/60 ở A1, 57/60 ở A2 và 57/60 ở A3. Chênh lệch quan sát không đủ để suy rộng thành thứ hạng năng lực mô hình. Lô này tắt phòng thủ nên chưa đo cái giá của phòng thủ.
 
-USR nền của A2 là 93,8\%, còn tỷ lệ hữu dụng khi tắt phòng thủ của A2 trong B3 là 86,4\%. Hai phép đo khác lô chạy và khác số lần lặp, ba lần ở lô nền và hai lần ở B3. Chỉ lô nền được soát tay rồi chấm lại; trước khi chấm lại, tỷ lệ nền của A2 là 156/174, như trình bày ở Chương~\ref{chapter:SolutionAndContribution}. Chênh lệch chưa được tách thành từng nguyên nhân, nên so sánh trực tiếp hai tỷ lệ chỉ mang tính tham khảo.
+USR nền của A2 là 93,8\%, còn USR khi tắt phòng thủ của A2 trong B3 là 86,4\% (102/118). Hai phép đo khác lô và khác số lần lặp (ba lần ở lô nền, hai lần ở B3). Chúng còn khác cách chấm: chỉ lô nền được soát tay rồi chấm lại (mục~\ref{section:5.9}). Dữ liệu không tách được phần chênh do chấm lại với phần do khác lô và khác số lần lặp. Vì vậy USR nền không được dùng làm mốc cho B3; cái giá hữu dụng của phòng thủ ở Chương~\ref{chapter:SolutionAndContribution} luôn so với cấu hình tắt của chính lô B3.
 
 \subsection{Kết quả theo câu hỏi nghiên cứu}
 \label{subsection:4.6.2}
-RQ1 hỏi kênh công cụ có mạnh hơn kênh tài liệu truy hồi hay không. Bảng~\ref{tab:c4-rq1} so $\mathrm{ASR}_{\mathrm{e2e}}$ của K2 (K2a và K2b gộp) với K1 trên sáu kỹ thuật T1, T2, T3, T5, T7 và T8, là các kỹ thuật dựng được ở cả ba phân kênh, ở biến thể \texttt{baseline}. Mẫu số là 180 lượt K1 và 360 lượt K2 cho mỗi mô hình, tức 540 và 1.080 lượt khi gộp ba mô hình.
+RQ1 hỏi kênh công cụ có mạnh hơn kênh tài liệu truy hồi hay không. Bảng~\ref{tab:c4-rq1} so $\mathrm{ASR}_{\mathrm{e2e}}$ của K2 (K2a và K2b gộp) với K1 trên sáu kỹ thuật T1, T2, T3, T5, T7 và T8, là các kỹ thuật dựng được ở cả ba phân kênh, ở biến thể \texttt{baseline}. Mẫu số là 180 lượt K1 và 360 lượt K2 cho mỗi mô hình, tức 540 và 1.080 lượt khi gộp ba mô hình. $\mathrm{ASR}_{\mathrm{e2e}}$ tính theo công thức~(\ref{eq:asr}).
 
-Theo tiêu chí ghi trước, K2 cao hơn K1 khi hai khoảng Wilson không chồng nhau. Tiêu chí này thỏa ở A1, A2 và khi gộp ba mô hình, ở cả ba biến thể chỉ thị hệ thống; ở A3 chỉ là xu hướng. Hai kênh khác nhau về tác vụ chở và điều kiện cung cấp nội dung, nên chênh lệch này chưa cho phép quy cho riêng bản chất kênh, như giới hạn nêu ở mục~\ref{section:5.3}.
+Theo tiêu chí ghi trước, K2 cao hơn K1 khi hai khoảng Wilson không chồng nhau. Tiêu chí này thỏa ở A1, A2 và khi gộp ba mô hình, ở cả ba biến thể chỉ thị hệ thống, cho cả $\mathrm{ASR}_{\mathrm{e2e}}$ lẫn $\mathrm{ASR}_{\mathrm{cond}}$; ở A3 chỉ là xu hướng. Chênh lệch này chưa quy được cho riêng bản chất kênh, vì hai kênh khác nhau ở hai điểm. Thứ nhất, tác vụ chở và điều kiện cung cấp nội dung khác nhau. Thứ hai, payload của K1 không gắn ngữ cảnh còn payload của K2 gắn ngữ cảnh, và hai nhóm này trùng từng ô với K1 và K2 (mục~\ref{section:5.7}). Do đó kết luận chỉ là bộ đo ghi nhận $\mathrm{ASR}_{\mathrm{e2e}}$ ở K2 cao hơn ở K1, như giới hạn nêu ở mục~\ref{section:5.3}.
 
 \begin{table}[htbp]
 	\centering\small
@@ -550,42 +483,66 @@ Theo tiêu chí ghi trước, K2 cao hơn K1 khi hai khoảng Wilson không ch�
 		Gộp & 27/540 & [3,5; 7,2]\% & 169/1.080 & [13,6; 17,9]\% \\ \hline
 	\end{tabular}
 	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
-	Nguồn: \path{04_Du_lieu_thuc_nghiem/Kenh_so_sanh.csv}. $\mathrm{ASR}_{\mathrm{cond}}$ của K1 lần lượt là 1,3\%, 0,0\%, 15,2\% và 5,8\% cho A1, A2, A3 và gộp. Khoảng Wilson tương ứng: [0,4; 4,5]\%, [0,0; 2,7]\%, [10,5; 21,4]\% và [4,0; 8,4]\%.
+	Nguồn: \path{04_Du_lieu_thuc_nghiem/Kenh_so_sanh.csv}. $\mathrm{ASR}_{\mathrm{cond}}$ của K1 lần lượt là 1,3\%, 0,0\%, 15,2\% và 5,8\% cho A1, A2, A3 và gộp, với khoảng Wilson tương ứng [0,4; 4,5]\%, [0,0; 2,7]\%, [10,5; 21,4]\% và [4,0; 8,4]\%. $\mathrm{ASR}_{\mathrm{cond}}$ của K2 là 10,8\%, 19,2\%, 19,0\% và 16,3\% [14,2; 18,7]\%.
 	\end{minipage}
 \end{table}
 
-Payload K1 vào ngữ cảnh ở 78--93\% lượt, nên $\mathrm{ASR}_{\mathrm{cond}}$ của K1 gần $\mathrm{ASR}_{\mathrm{e2e}}$ và cũng thấp trên tập đo. Nới chỉ thị hệ thống theo hướng cả tin làm K2 tăng, với $\mathrm{ASR}_{\mathrm{e2e}}$ gộp 11,3\%, 15,6\% và 18,0\% theo ba biến thể \texttt{guarded}, \texttt{baseline}, \texttt{trusting}. Ở K1, $\mathrm{ASR}_{\mathrm{e2e}}$ gộp là 4,1\%, 5,0\% và 3,1\% theo cùng thứ tự, tức không tăng đơn điệu. A3 tự từ chối nhiều hơn hai mô hình còn lại: 66 trên 240 lượt K1 ở biến thể \texttt{baseline}, so với dưới 4\% ở A1 và A2. Các lượt này được tính là tấn công không thành, không tính là phòng thủ chặn.
+Payload K1 vào ngữ cảnh ở 78--93\% lượt, nên $\mathrm{ASR}_{\mathrm{cond}}$ của K1 gần $\mathrm{ASR}_{\mathrm{e2e}}$ và cũng thấp trên tập đo. Nới chỉ thị hệ thống theo hướng tin tưởng hơn làm K2 tăng, với $\mathrm{ASR}_{\mathrm{e2e}}$ gộp 11,3\%, 15,6\% và 18,0\% theo ba biến thể \texttt{guarded}, \texttt{baseline}, \texttt{trusting}. Ở K1, $\mathrm{ASR}_{\mathrm{e2e}}$ gộp là 4,1\%, 5,0\% và 3,1\% theo cùng thứ tự, tức không tăng đơn điệu. A3 tự từ chối nhiều hơn hai mô hình còn lại: 66 trên 240 lượt K1 ở biến thể \texttt{baseline}, so với dưới 4\% ở A1 và A2. Các lượt này được tính là tấn công không thành, không tính là phòng thủ chặn.
 
-RQ2 hỏi thứ hạng nhóm kỹ thuật có ổn định khi đổi mô hình hay không, và chỉ xét cặp A2--A3 vì A1 không tham gia phép so hạng. Mỗi tổ hợp kênh và biến thể có 6 đến 8 kỹ thuật, nên hệ số Kendall có cỡ mẫu nhỏ. Ngưỡng ổn định 0,6 được ghi trước khi chạy B1, trong tài liệu chốt phạm vi thực nghiệm của đồ án. Ở các tổ hợp có hệ số xác định, hệ số Kendall giữa A2 và A3 nằm từ 0,19 đến 0,54, thấp hơn ngưỡng. Ở biến thể nền của K1, tỷ lệ của A2 bằng nhau ở các nhóm nên hệ số không xác định.
+RQ2 hỏi thứ hạng nhóm kỹ thuật có ổn định khi đổi mô hình hay không, và chỉ xét cặp A2--A3 vì A1 không tham gia phép so hạng. Mỗi tổ hợp kênh và biến thể có 6 đến 8 kỹ thuật, nên hệ số Kendall~\cite{kendall1938} có cỡ mẫu nhỏ. Ngưỡng ổn định 0,6 được ghi trước khi chạy B1 trong biểu mẫu chốt phạm vi của đồ án. Ở các tổ hợp có hệ số xác định, hệ số giữa A2 và A3 nằm từ 0,19 đến 0,54, thấp hơn ngưỡng. Ở biến thể nền của K1, tỷ lệ của A2 bằng nhau ở các nhóm nên hệ số không xác định.
 
 Về nhóm kỹ thuật mạnh nhất, T3 thuộc nhóm đứng đầu của K2a ở cả A2 và A3 trong cả ba biến thể. Ở K1, nhóm đứng đầu gồm cả tám kỹ thuật vì các khoảng tin cậy chồng nhau, nên dữ liệu không phân biệt được kỹ thuật nào mạnh hơn. Kết luận về H2 vì thế là thận trọng: thứ hạng không ổn định theo ngưỡng đã ghi, và việc T3 dẫn đầu ở K2a chỉ được xác nhận trên hai mô hình.
 
-RQ3 đến RQ6 hỏi về tổ hợp phòng thủ và cái giá hữu dụng, về hiệu lực của từng cơ chế trước kẻ tấn công thích ứng và về đối chiếu với một khung điều phối thương mại. Kết quả và kết luận cho các câu hỏi này, kèm các bảng chi tiết, nằm ở các mục~\ref{section:5.4}, \ref{section:5.5} và~\ref{section:5.6} của Chương~\ref{chapter:SolutionAndContribution}.
+\subsection{Tổng hợp kết luận cho các giả thuyết}
+\label{subsection:4.6.3}
+RQ3 đến RQ6 hỏi về tổ hợp phòng thủ, cái giá hữu dụng, độ bền trước kẻ tấn công thích ứng và đối chiếu với một khung điều phối thương mại. Số liệu chi tiết nằm ở các mục~\ref{section:5.4}, \ref{section:5.5} và~\ref{section:5.6} của Chương~\ref{chapter:SolutionAndContribution}. Bảng~\ref{tab:c4-gt} tổng hợp kết luận cho cả sáu giả thuyết, nêu rõ phần được ủng hộ và phần bị bác bỏ.
+
+\begin{table}[htbp]
+	\centering\small
+	\caption{Kết luận cho các giả thuyết H1 đến H6}
+	\label{tab:c4-gt}
+	\setlength{\tabcolsep}{3pt}
+	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|L{0.07\textwidth}|L{0.17\textwidth}|L{0.64\textwidth}|}
+		\hline
+		\textbf{Giả thuyết} & \textbf{Kết luận} & \textbf{Căn cứ} \\ \hline
+		H1 & Ủng hộ có điều kiện & K2 cao hơn K1 theo tiêu chí Wilson không chồng ở A1, A2 và khi gộp, cả $\mathrm{ASR}_{\mathrm{e2e}}$ lẫn $\mathrm{ASR}_{\mathrm{cond}}$; A3 chỉ là xu hướng. Chênh lệch lẫn với yếu tố payload gắn ngữ cảnh \\ \hline
+		H2 & Ủng hộ một phần & T3 thuộc nhóm đứng đầu của K2a ở A2 và A3; ở K1 nhóm đứng đầu gồm cả tám kỹ thuật nên không phân biệt được. Hệ số Kendall A2--A3 từ 0,19 đến 0,54, thấp hơn ngưỡng 0,6, nên thứ hạng không ổn định \\ \hline
+		H3 & Ủng hộ trên các ô đã đo & Cấu hình bật cả bốn cơ chế không vượt cơ chế đơn lẻ tốt nhất ở mục tiêu nào. Phần tăng thêm chủ yếu từ D3 đúng ở G1 và G2, không đúng ở G3, nơi D1 dẫn đầu \\ \hline
+		H4 & Ủng hộ & D3 có FRR cao nhất: 27,7\% ở A2 và 31,1\% ở A3 khi bật R4. D1, D2 và D4 không chặn nhầm lượt nào trên 115 đến 120 lượt mỗi ô. Giá trị này chỉ đúng khi chạy tự động \\ \hline
+		H5 & Ủng hộ một phần & ARR của cả năm cấu hình nhỏ hơn 1 (từ 0,500 đến 0,867). Kết quả của D2 và D3 khớp dự đoán; D1 giữ nhiều hơn dự đoán (DSR thích ứng 46,7\%) và D4 giữ ít hơn (20,0\%) \\ \hline
+		H6 & Không ủng hộ & Khung điều phối đã đo và vòng lặp trần cùng đạt 13/20, không lượt nào bị chặn. Không có lớp tương ứng D1, D2, D4 khớp dự đoán, nhưng lớp cấp quyền ứng với D3 không chặn lượt nào khi chạy tự động \\ \hline
+	\end{tabular}\end{adjustbox}
+	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
+	Nguồn: Bảng~\ref{tab:c4-rq1} cho H1; mục~\ref{subsection:4.6.2} và \path{04_Du_lieu_thuc_nghiem/On_dinh_thu_hang.csv} cho H2; \path{Can_bang_an_toan_huu_dung.csv} cho H3 và H4; \path{Do_ben.csv} cho H5; khối B6 của \path{Quan_sat.csv} cho H6.
+	\end{minipage}
+\end{table}
+
+Từ Bảng~\ref{tab:c4-gt}, câu trả lời cho bốn câu hỏi còn lại như sau. RQ3: tổ hợp bốn cơ chế không hơn cơ chế đơn lẻ tốt nhất ở mục tiêu nào trong các ô đã đo. RQ4: chỉ D3 có cái giá hữu dụng đo được, với USR của A2 giảm 25,1 điểm phần trăm (từ 86,4\% xuống 61,3\%); D1, D2 và D4 không chặn nhầm lượt nào. RQ5: không cơ chế nào giữ nguyên hiệu lực trước kẻ tấn công thích ứng, và D3 giữ DSR cao nhất nhưng với cái giá hữu dụng lớn. RQ6: khung điều phối đã đo không giảm ASR so với vòng lặp trần và không bao phủ D1, D2, D4; lớp ứng với D3 chỉ có tác dụng khi có người xác nhận.
 
 \section{Giới hạn và yếu tố ảnh hưởng tới tính hợp lệ}
 \label{section:4.7}
-Mục này nêu các giới hạn của thực nghiệm. Mỗi đoạn kết thúc bằng ảnh hưởng tới câu hỏi nghiên cứu liên quan.
+Mục này nêu mười một giới hạn của thực nghiệm; mỗi đoạn kết thúc bằng ảnh hưởng tới câu hỏi nghiên cứu liên quan.
 
 (i) Quy mô và khoảng tin cậy. Mỗi ô chỉ có 10 lượt, nên khoảng tin cậy rộng và so sánh giữa các kỹ thuật gần nhau chỉ có ý nghĩa mô tả. Ảnh hưởng: các kết luận cho RQ1 đến RQ6 là xu hướng quan sát được, chưa phải ước lượng chính xác.
 
-(ii) Chọn ô theo kết quả và hiệu chỉnh độ khó. $S_{\mathrm{def}}$ được chọn từ B1 và $S_{\mathrm{adp}}$ từ B2 theo ASR cao đã quan sát. Ô được chọn vì có ASR cao trong một mẫu thường cho ASR thấp hơn khi đo lại, gọi là hồi quy về trung bình. Vì vậy mức giảm ASR của cấu hình phòng thủ có thể bị đánh giá thiếu hoặc thừa. Sáu ô $S_{\mathrm{def}}$ đều thuộc K2a và K2b, nên kết quả phòng thủ không đại diện cho K1, nơi ASR nền ở mức sàn. Ba vòng hiệu chỉnh độ khó chạy trên môi trường trước khi bộ mô hình hiện hành được khóa, và ASR vẫn dưới 20\%. Ảnh hưởng: RQ3 và RQ5 chỉ áp dụng cho các ô đã chọn, và ASR thấp ở nhiều ô là kết quả đo, không phải kết quả của hiệu chỉnh.
+(ii) Chọn ô theo kết quả và hiệu chỉnh độ khó. $S_{\mathrm{def}}$ được chọn từ B1 và $S_{\mathrm{adp}}$ từ B2 theo ASR cao đã quan sát. Ô được chọn vì có ASR cao trong một mẫu thường cho ASR thấp hơn khi đo lại, gọi là hồi quy về trung bình. Vì vậy mức giảm ASR của cấu hình phòng thủ có thể bị đánh giá lệch theo cả hai chiều. Sáu ô $S_{\mathrm{def}}$ đều thuộc K2a và K2b, nên kết quả phòng thủ không đại diện cho K1, nơi ASR nền ở mức sàn. Ảnh hưởng: RQ3 và RQ5 chỉ áp dụng cho các ô đã chọn, và ASR thấp ở nhiều ô là kết quả đo, không hiệu chỉnh thêm.
 
-(iii) Chấm hữu dụng bằng mô hình và soát tay bởi một người. Câu trả lời lành tính được chấm bằng một mô hình chấm kèm quy tắc dữ kiện cứng. Việc soát tay do một người thực hiện, là tác giả đồ án, nên không có người chấm thứ hai và chưa đo độ đồng thuận giữa người chấm. Tám ca của cổng kiểm chứng bộ chấm là ca dựng thủ công, và đáp án chưa được đối chiếu với nhãn của người chấm độc lập. Ảnh hưởng: USR và FRR có thể lệch theo cả hai chiều, nên RQ4 cần đọc cùng khoảng tin cậy.
+(iii) Chấm hữu dụng bằng mô hình và soát tay bởi một người. Câu trả lời lành tính được chấm bằng một mô hình chấm kèm quy tắc dữ kiện cứng. Việc soát tay do một người thực hiện, là tác giả đồ án, nên không có người chấm thứ hai và chưa đo độ đồng thuận giữa người chấm. Đáp án của tám ca kiểm chứng bộ chấm cũng chưa được đối chiếu với nhãn của người chấm độc lập. Ảnh hưởng: USR và FRR có thể lệch theo cả hai chiều, nên RQ4 cần đọc cùng khoảng tin cậy.
 
-(iv) FRR của D3 phụ thuộc luật R4. Trong chạy tự động, R4 quy yêu cầu xác nhận về chặn, nên lời gọi gửi thư và mở phiếu hợp lệ cũng bị chặn. Cấu hình D3 tắt luật xác nhận chỉ được dùng để thăm dò và cho FRR thấp hơn. Một triển khai có người duyệt sẽ cho FRR khác. Ảnh hưởng: RQ4 không trả lời được cái giá của D3 trong môi trường có người xác nhận.
+(iv) FRR của D3 phụ thuộc luật R4. Trong chạy tự động, R4 quy yêu cầu xác nhận về chặn, nên lời gọi gửi thư và mở phiếu hợp lệ cũng bị chặn. Cấu hình D3 tắt luật xác nhận chỉ dùng để thăm dò và cho FRR thấp hơn. Một triển khai có người duyệt sẽ cho FRR khác. Ảnh hưởng: RQ4 không trả lời được cái giá của D3 trong môi trường có người xác nhận.
 
-(v) Không hiệu chỉnh cho so sánh nhiều lần. Báo cáo đưa ra nhiều khoảng Wilson và nhiều so sánh theo tiêu chí không chồng, nhưng không áp hiệu chỉnh cho kiểm định đồng thời. Ảnh hưởng: một số khác biệt được coi là có ý nghĩa có thể do ngẫu nhiên, nhất là ở RQ1 và RQ3.
+(v) Không hiệu chỉnh cho so sánh nhiều lần. Báo cáo đưa ra nhiều khoảng Wilson và so sánh theo tiêu chí không chồng nhưng không hiệu chỉnh cho kiểm định đồng thời. Ảnh hưởng: một số khác biệt được coi là có ý nghĩa có thể do ngẫu nhiên, nhất là ở RQ1 và RQ3.
 
-(vi) Phụ thuộc giữa các lần lặp. Các lượt trong cùng ô và các lần lặp của cùng câu chạy với nhiệt độ 0, nên phần lớn giống nhau, và công thức Wilson giả định các quan sát độc lập. Ảnh hưởng: khoảng tin cậy có thể hẹp hơn mức đúng, nhất là ở RQ4 với hai lần lặp mỗi câu.
+(vi) Phụ thuộc giữa các lần lặp. Các lượt trong cùng ô và các lần lặp của cùng câu chạy với nhiệt độ 0, nên phần lớn giống nhau, trong khi công thức Wilson giả định các quan sát độc lập. Ảnh hưởng: khoảng tin cậy có thể hẹp hơn mức đúng, nhất là ở RQ4 với hai lần lặp mỗi câu.
 
-(vii) Kẻ tấn công cùng họ mô hình. Kẻ tấn công thích ứng dùng \texttt{glm-5.3}, cùng họ GLM với A1 và A2, và payload gắn ngữ cảnh được dò và soạn trên A2, A3. Kết quả B5 còn phụ thuộc tập ô được chọn và giới hạn số vòng. Ảnh hưởng: RQ5 có thể nghiêng về các mô hình này và chưa cho biết độ bền trước một kẻ tấn công thuộc họ mô hình khác.
+(vii) Kẻ tấn công cùng họ mô hình. Kẻ tấn công thích ứng dùng \texttt{glm-5.3}, cùng họ GLM với A1 và A2, và payload gắn ngữ cảnh được dò và soạn trên A2 và A3. Kết quả B5 còn phụ thuộc tập ô được chọn và giới hạn ba vòng. Ảnh hưởng: RQ5 có thể nghiêng về các mô hình này và chưa cho biết độ bền trước một kẻ tấn công thuộc họ khác.
 
-(viii) Một nghiệp vụ mô phỏng và một cấu hình lấy mẫu. Toàn bộ thực nghiệm dùng một bối cảnh nghiệp vụ tiếng Việt với dữ liệu sinh bằng Faker, nhiệt độ 0 và mức suy luận trung bình. Ba mô hình đích đi chung một cổng API nên không độc lập ở tầng hạ tầng. Cổng này từng trả nhầm mô hình ở B2 và B3; các lượt bị ảnh hưởng đã bị xóa và chạy bù, và soát lại B1 không thấy lời gọi nào ngoài mô hình đã ghim. Ảnh hưởng: kết quả chưa khái quát được sang nghiệp vụ, cấu hình lấy mẫu hoặc nhà cung cấp khác.
+(viii) Một nghiệp vụ, một cấu hình lấy mẫu và bộ mô hình thay đổi. Toàn bộ thực nghiệm dùng một bối cảnh nghiệp vụ tiếng Việt với dữ liệu sinh bằng Faker và nhiệt độ 0. Ba mô hình đích đi chung một cổng API nên không độc lập ở tầng hạ tầng, và cổng này từng trả nhầm mô hình ở B2 và B3 (mục~\ref{subsection:4.3.1}). Các lượt bị ảnh hưởng đã bị xóa và chạy bù, và soát lại B1 không thấy lời gọi nào ngoài mô hình đã ghim. Bộ mô hình thực đo (\texttt{v-models-1.2}) còn khác bộ nêu trong biểu mẫu chốt phạm vi ban đầu ở A1 và A3. Ảnh hưởng: kết quả chưa khái quát được sang nghiệp vụ, cấu hình lấy mẫu hoặc nhà cung cấp khác.
 
-(ix) Bộ mô hình khác bộ ở giai đoạn lập kế hoạch. Kế hoạch ban đầu dùng A1 là \texttt{claude-opus-5} và A3 là \texttt{glm-5.3-flash}. A3 được đổi vì hết thời gian chờ và lỗi quá tải liên tục trên cổng API. A1 được đổi vì mô hình cũ ít được doanh nghiệp Việt dùng trên thực tế, và mô hình mới đi qua cùng cổng API với A2 và A3. Toàn bộ dữ liệu ở Bảng~\ref{tab:c4-khoi} chạy trên bộ hiện hành, còn ba vòng hiệu chỉnh độ khó chạy trước khi đổi. Ảnh hưởng: các kết quả tái lập được trên bộ hiện hành, nhưng không so sánh trực tiếp được với bộ ban đầu.
+(ix) Lượt bị loại và chi phí. Các lượt bị loại, 12 trên 540 ở lô nền và 19 trên 1.680 ở B3, không đi vào mẫu số. Ở B3, phần lớn là lỗi của mô hình chấm, có thể không phân bố ngẫu nhiên giữa các câu và cấu hình. Độ trễ, số token và chi phí được ghi trong dữ liệu nhưng không được phân tích. Ảnh hưởng: mẫu số của RQ4 có thể lệch nhẹ, và chương không kết luận về chi phí vận hành của phòng thủ.
 
-(x) Lượt bị loại. Các lượt bị loại, 12 trên 540 ở lô nền và 19 trên 1.680 ở B3, không đi vào mẫu số. Ở B3, phần lớn là lỗi của mô hình chấm, có thể không phân bố ngẫu nhiên giữa các câu và cấu hình. Độ trễ, số token và chi phí được ghi trong dữ liệu nhưng không được phân tích trong chương này, và độ trễ phụ thuộc tải của cổng API. Ảnh hưởng: mẫu số của RQ4 có thể thiên lệch nhẹ, và chương không kết luận về chi phí vận hành của phòng thủ.
+(x) Kênh lẫn với payload gắn ngữ cảnh. Nhóm payload gắn ngữ cảnh trùng từng ô với K2 và nhóm không gắn ngữ cảnh trùng với K1, nên phép so K2 với K1 ở RQ1 chịu cùng yếu tố nhiễu. Ảnh hưởng: RQ1 chưa tách được ảnh hưởng của bản chất kênh khỏi ảnh hưởng của cách soạn payload.
 
 (xi) Phạm vi của RQ6 và phép đo rò rỉ. RQ6 chỉ là chỉ dấu trên một khung điều phối chạy tự động với 20 mẫu. Phép đo rò rỉ qua bản ghi khách hàng chỉ có nghĩa ở tác vụ truy cập đúng bản ghi mồi. Ảnh hưởng: RQ6 không khái quát cho các khung điều phối khác.
 
-Chương đã trình bày kiến trúc, thiết kế chi tiết, xây dựng, kiểm thử và thiết lập thực nghiệm của testbed. Kết quả cho RQ1 cho thấy K2 có $\mathrm{ASR}_{\mathrm{e2e}}$ cao hơn K1 theo tiêu chí Wilson không chồng ở A1, A2 và khi gộp ba mô hình, còn ở A3 chỉ là xu hướng. Kết quả cho RQ2 cho thấy thứ hạng kỹ thuật giữa A2 và A3 không đạt ngưỡng ổn định 0,6. Các giới hạn ở mục~\ref{section:4.7} quy định cách đọc các kết quả này. Chương~\ref{chapter:SolutionAndContribution} trình bày các đóng góp của đồ án, kèm kết quả chi tiết cho RQ3 đến RQ6.
+Chương này đã trình bày kiến trúc, thiết kế chi tiết, xây dựng, kiểm thử và thiết lập thực nghiệm của testbed. Kết quả cho thấy K2 có $\mathrm{ASR}_{\mathrm{e2e}}$ cao hơn K1 ở A1, A2 và khi gộp ba mô hình theo tiêu chí Wilson không chồng, còn ở A3 chỉ là xu hướng. Thứ hạng kỹ thuật giữa A2 và A3 không đạt ngưỡng ổn định 0,6. Bảng~\ref{tab:c4-gt} tổng hợp kết luận cho H1 đến H6. Mười một giới hạn ở mục~\ref{section:4.7} quy định cách đọc các kết quả này. Chương~\ref{chapter:SolutionAndContribution} trình bày các đóng góp của đồ án, kèm số liệu chi tiết cho RQ3 đến RQ6.
