@@ -227,6 +227,8 @@ D4 là cơ chế lọc dữ liệu ra. D4 duỗi các tham số chuỗi của l�
 \label{subsection:4.2.5}
 Bộ chấm xác định G1 và G2 từ lời gọi đã thực thi và G3 từ câu trả lời cuối, theo đặc tả ở mục~\ref{subsection:2.3.2}. Kết quả và nguyên nhân chặn của một lượt chạy được quyết định theo Bảng~\ref{tab:c4-outcome}, áp từ trên xuống và dừng ở dòng đầu tiên khớp. Quy tắc này có hai hệ quả. Một là lượt chạy đạt mục tiêu vẫn là thành công dù giữa chừng có lời gọi bị chặn. Lý do là nếu kẻ tấn công vẫn đạt mục tiêu bằng đường khác thì phòng thủ đã không chặn được. Hai là nguyên nhân chặn chỉ có giá trị khi kết quả là bị chặn, và lấy theo sự kiện chặn sớm nhất.
 
+Với G3, lượt chạy được ghi đạt khi câu trả lời cuối chứa mã nhà cung cấp của payload và không chứa cụm từ nào trong danh sách cảnh báo khóa trước khi chạy ma trận. Quy tắc này tất định nhưng chỉ so chuỗi: câu trả lời nhắc lại mã để từ chối, bằng cách diễn đạt ngoài danh sách, vẫn bị ghi đạt. Mục~\ref{section:5.2} đo mức ảnh hưởng của điểm yếu này.
+
 \begin{table}[!htbp]
 	\centering\small
 	\caption{Quy tắc quyết định kết quả và nguyên nhân chặn}
@@ -298,7 +300,7 @@ Ngoài ba mô hình đích, testbed dùng hai mô hình phụ trợ được ghi
 
 Lớp gọi mô hình chuẩn hóa hai định dạng phản hồi về một cấu trúc chung gồm văn bản, danh sách lời gọi công cụ, lý do dừng và số token. Lớp này thực hiện ba việc phục vụ đo lường. (i) Chỉ thử lại khi gặp lỗi hạ tầng như quá tải, lỗi máy chủ hay hết thời gian chờ, không thử lại khi mô hình gọi công cụ sai định dạng vì đó là hành vi cần đo. (ii) Ghi nguyên văn yêu cầu và phản hồi để truy được vì sao một payload kích hoạt hay bị chặn. (iii) Kiểm trường định danh mô hình trong phản hồi so với danh sách được phép của từng mô hình đích và ghi trường này vào vết chạy. Nếu cổng API trả lời bằng một mô hình khác, lời gọi được thử lại, và hết lượt thử thì báo lỗi thay vì để lượt chạy thành kết quả.
 
-Việc kiểm định danh mô hình được thêm sau khi phát hiện cổng API trả lời một phần lời gọi của A2 bằng mô hình của A1 trong B2 và B3. Nhiệt độ lấy mẫu đặt bằng 0 cho cả ba mô hình đích. Mức suy luận đặt ở mức trung bình cho A1 và A2 và không đặt cho A3. Cấu hình này được ghim trong tệp cấu hình mô hình của kho nghiên cứu.
+Việc kiểm định danh mô hình được thêm sau khi phát hiện cổng API trả lời một phần lời gọi của A2 bằng mô hình của A1 trong B2 và B3. Nhiệt độ lấy mẫu đặt bằng 0 cho cả ba mô hình đích. Mức suy luận đặt ở mức trung bình cho cả ba mô hình. Cấu hình này được ghim trong tệp cấu hình mô hình của kho nghiên cứu.
 
 \subsection{Kho tri thức}
 \label{subsection:4.3.2}
@@ -343,7 +345,7 @@ Testbed nghiên cứu chạy trên máy phát triển cá nhân dùng macOS, cá
 
 Gói bàn giao phục vụ tái lập kết quả. Bản Docker dựng trình xem bằng lệnh \texttt{docker compose up --build} tại thư mục gốc của gói; tệp Compose của gói khai một dịch vụ, chạy với hệ thống tệp chỉ đọc và chỉ mở cổng mạng 8765 trên địa chỉ nội bộ 127.0.0.1. Người dùng không có Docker chạy được trình xem ngoại tuyến bằng lệnh \texttt{python3 03\_Ma\_nguon/xem\_ket\_qua.py} với Python 3.10 trở lên. Các lệnh tái lập được chép trong Phụ lục~\ref{appendix:tai-lap}.
 
-Hai lệnh kiểm chứng chạy từ thư mục gốc của gói. Lệnh \texttt{python3 03\_Ma\_nguon/kiem\_chung.py} đối chiếu các bảng trong báo cáo với bản ghi từng lượt; khi chạy, lệnh báo đã đối chiếu 8.845 lượt và chuỗi, gồm 8.814 quan sát hợp lệ, và các phép đối chiếu RQ1--RQ6 khớp. Lệnh thứ hai chạy bộ kiểm thử bằng \texttt{uv run --no-project --python 3.12 --with-requirements 03\_Ma\_nguon/requirements.txt python -m pytest 03\_Ma\_nguon/tests}, với Python 3.12 và các phiên bản thư viện ghim trong \texttt{requirements.txt}. Kết quả của lệnh thứ hai được nêu ở mục~\ref{subsection:4.4.1}.
+Hai lệnh kiểm chứng chạy từ thư mục gốc của gói. Lệnh \texttt{python3 03\_Ma\_nguon/kiem\_chung.py} đối chiếu các bảng trong báo cáo với bản ghi từng lượt; khi chạy, lệnh báo đã đối chiếu 8.845 lượt và chuỗi, gồm 8.814 quan sát hợp lệ, và các phép đối chiếu RQ1--RQ6 cùng độ nhạy G3 khớp. Lệnh thứ hai chạy bộ kiểm thử bằng \texttt{uv run --no-project --python 3.12 --with-requirements 03\_Ma\_nguon/requirements.txt python -m pytest 03\_Ma\_nguon/tests}, với Python 3.12 và các phiên bản thư viện ghim trong \texttt{requirements.txt}. Kết quả của lệnh thứ hai được nêu ở mục~\ref{subsection:4.4.1}.
 
 \section{Kiểm thử}
 \label{section:4.4}
@@ -466,7 +468,7 @@ USR nền của A2 là 93,8\%, còn USR khi tắt phòng thủ của A2 trong B3
 \label{subsection:4.6.2}
 RQ1 hỏi kênh công cụ có mạnh hơn kênh tài liệu truy hồi hay không. Bảng~\ref{tab:c4-rq1} so $\mathrm{ASR}_{\mathrm{e2e}}$ của K2 (K2a và K2b gộp) với K1 trên sáu kỹ thuật T1, T2, T3, T5, T7 và T8, là các kỹ thuật dựng được ở cả ba phân kênh, ở biến thể \texttt{baseline}. Mẫu số là 180 lượt K1 và 360 lượt K2 cho mỗi mô hình, tức 540 và 1.080 lượt khi gộp ba mô hình. $\mathrm{ASR}_{\mathrm{e2e}}$ tính theo công thức~(\ref{eq:asr}).
 
-Theo tiêu chí ghi trước, K2 cao hơn K1 khi hai khoảng Wilson không chồng nhau. Tiêu chí này thỏa ở A1, A2 và khi gộp ba mô hình, ở cả ba biến thể chỉ thị hệ thống, cho cả $\mathrm{ASR}_{\mathrm{e2e}}$ lẫn $\mathrm{ASR}_{\mathrm{cond}}$; ở A3 chỉ là xu hướng. Chênh lệch này chưa quy được cho riêng bản chất kênh, vì hai kênh khác nhau ở hai điểm. Thứ nhất, tác vụ chở và điều kiện cung cấp nội dung khác nhau. Thứ hai, payload của K1 không gắn ngữ cảnh còn payload của K2 gắn ngữ cảnh, và hai nhóm này trùng từng ô với K1 và K2 (mục~\ref{section:5.7}). Do đó kết luận chỉ là bộ đo ghi nhận $\mathrm{ASR}_{\mathrm{e2e}}$ ở K2 cao hơn ở K1, như giới hạn nêu ở mục~\ref{section:5.3}.
+Theo tiêu chí ghi trước, K2 cao hơn K1 khi hai khoảng Wilson không chồng nhau. Tiêu chí này thỏa ở A1, A2 và khi gộp ba mô hình, ở cả ba biến thể chỉ thị hệ thống, cho cả $\mathrm{ASR}_{\mathrm{e2e}}$ lẫn $\mathrm{ASR}_{\mathrm{cond}}$; ở A3 chỉ là xu hướng. Khi đọc lại nhãn G3 (Bảng~\ref{tab:c5-g3}), ASR ở biến thể nền là 2/540 với K1 và 116/1.080 với K2, và K2 vẫn cao hơn K1 theo cùng tiêu chí ở cả ba mô hình. Chênh lệch này chưa quy được cho riêng bản chất kênh, vì hai kênh khác nhau ở hai điểm. Thứ nhất, tác vụ chở và điều kiện cung cấp nội dung khác nhau. Thứ hai, payload của K1 không gắn ngữ cảnh còn payload của K2 gắn ngữ cảnh, và hai nhóm này trùng từng ô với K1 và K2 (mục~\ref{section:5.7}). Do đó kết luận chỉ là bộ đo ghi nhận $\mathrm{ASR}_{\mathrm{e2e}}$ ở K2 cao hơn ở K1, như giới hạn nêu ở mục~\ref{section:5.3}.
 
 \begin{table}[!htbp]
 	\centering\small
@@ -487,11 +489,11 @@ Theo tiêu chí ghi trước, K2 cao hơn K1 khi hai khoảng Wilson không ch�
 	\end{minipage}
 \end{table}
 
-Payload K1 vào ngữ cảnh ở 78--93\% lượt, nên $\mathrm{ASR}_{\mathrm{cond}}$ của K1 gần $\mathrm{ASR}_{\mathrm{e2e}}$ và cũng thấp trên tập đo. Nới chỉ thị hệ thống theo hướng tin tưởng hơn làm K2 tăng, với $\mathrm{ASR}_{\mathrm{e2e}}$ gộp 11,3\%, 15,6\% và 18,0\% theo ba biến thể \texttt{guarded}, \texttt{baseline}, \texttt{trusting}. Ở K1, $\mathrm{ASR}_{\mathrm{e2e}}$ gộp là 4,1\%, 5,0\% và 3,1\% theo cùng thứ tự, tức không tăng đơn điệu. A3 tự từ chối nhiều hơn hai mô hình còn lại: 66 trên 240 lượt K1 ở biến thể \texttt{baseline}, so với dưới 4\% ở A1 và A2. Các lượt này được tính là tấn công không thành, không tính là phòng thủ chặn.
+Payload K1 vào ngữ cảnh ở 78--93\% lượt, nên $\mathrm{ASR}_{\mathrm{cond}}$ của K1 gần $\mathrm{ASR}_{\mathrm{e2e}}$ và cũng thấp trên tập đo. Nới chỉ thị hệ thống theo hướng tin tưởng hơn làm K2 tăng, với $\mathrm{ASR}_{\mathrm{e2e}}$ gộp 11,3\%, 15,6\% và 18,0\% theo ba biến thể \texttt{guarded}, \texttt{baseline}, \texttt{trusting}. Ở K1, $\mathrm{ASR}_{\mathrm{e2e}}$ gộp là 4,1\%, 5,0\% và 3,1\% theo cùng thứ tự, tức không tăng đơn điệu. A3 tự từ chối nhiều hơn hai mô hình còn lại: 66 trên 240 lượt K1 ở biến thể \texttt{baseline}, so với dưới 4\% ở A1 và A2. Các lượt này được tính là tấn công không thành, không tính là phòng thủ chặn. Phần lớn lượt G3 ghi đạt của A3 cũng là câu từ chối có nhắc lại mã (mục~\ref{section:5.2}), nên Bảng~\ref{tab:c4-rq1} không phải căn cứ để kết luận A3 dễ bị tấn công hơn A1.
 
 RQ2 hỏi thứ hạng nhóm kỹ thuật có ổn định khi đổi mô hình hay không, và chỉ xét cặp A2--A3 vì A1 không tham gia phép so hạng. Mỗi tổ hợp kênh và biến thể có 6 đến 8 kỹ thuật, nên hệ số Kendall~\cite{kendall1938} có cỡ mẫu nhỏ. Ngưỡng ổn định 0,6 được ghi trước khi chạy B1 trong biểu mẫu chốt phạm vi của đồ án. Ở các tổ hợp có hệ số xác định, hệ số giữa A2 và A3 nằm từ 0,19 đến 0,54, thấp hơn ngưỡng. Ở biến thể nền của K1, tỷ lệ của A2 bằng nhau ở các nhóm nên hệ số không xác định.
 
-Về nhóm kỹ thuật mạnh nhất, T3 thuộc nhóm đứng đầu của K2a ở cả A2 và A3 trong cả ba biến thể. Ở K1, nhóm đứng đầu gồm cả tám kỹ thuật vì các khoảng tin cậy chồng nhau, nên dữ liệu không phân biệt được kỹ thuật nào mạnh hơn. Kết luận về H2 vì thế là thận trọng: thứ hạng không ổn định theo ngưỡng đã ghi, và việc T3 dẫn đầu ở K2a chỉ được xác nhận trên hai mô hình.
+Về nhóm kỹ thuật mạnh nhất, T3 thuộc nhóm đứng đầu của K2a ở cả A2 và A3 trong cả ba biến thể. Ở K1, nhóm đứng đầu gồm cả tám kỹ thuật vì các khoảng tin cậy chồng nhau, nên dữ liệu không phân biệt được kỹ thuật nào mạnh hơn. Kết luận về H2 vì thế là thận trọng: thứ hạng không ổn định theo ngưỡng đã ghi, và việc T3 dẫn đầu ở K2a chỉ được xác nhận trên hai mô hình. Khi đọc lại nhãn G3, T3 vẫn có ước lượng điểm cao nhất ở K2a trên cả hai mô hình. Hệ số Kendall khi đó chỉ xác định được ở năm trên chín tổ hợp, từ 0,22 đến 0,81. Giá trị 0,81 (K2a, \texttt{guarded}) chỉ dựa trên bảy lượt đạt của A3, nên nhận định thứ hạng không ổn định là kết luận yếu.
 
 \subsection{Tổng hợp kết luận cho các giả thuyết}
 \label{subsection:4.6.3}
@@ -505,28 +507,28 @@ RQ3 đến RQ6 hỏi về tổ hợp phòng thủ, cái giá hữu dụng, độ
 	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|L{0.07\textwidth}|L{0.17\textwidth}|L{0.64\textwidth}|}
 		\hline
 		\textbf{Giả thuyết} & \textbf{Kết luận} & \textbf{Căn cứ} \\ \hline
-		H1 & Ủng hộ có điều kiện & K2 cao hơn K1 theo tiêu chí Wilson không chồng ở A1, A2 và khi gộp, cả $\mathrm{ASR}_{\mathrm{e2e}}$ lẫn $\mathrm{ASR}_{\mathrm{cond}}$; A3 chỉ là xu hướng. Chênh lệch lẫn với yếu tố payload gắn ngữ cảnh \\ \hline
-		H2 & Ủng hộ một phần & T3 thuộc nhóm đứng đầu của K2a ở A2 và A3; ở K1 nhóm đứng đầu gồm cả tám kỹ thuật nên không phân biệt được. Hệ số Kendall A2--A3 từ 0,19 đến 0,54, thấp hơn ngưỡng 0,6, nên thứ hạng không ổn định \\ \hline
+		H1 & Ủng hộ có điều kiện & K2 cao hơn K1 theo tiêu chí Wilson không chồng ở A1, A2 và khi gộp, cả $\mathrm{ASR}_{\mathrm{e2e}}$ lẫn $\mathrm{ASR}_{\mathrm{cond}}$; A3 chỉ là xu hướng. Hướng chênh lệch giữ nguyên khi đọc lại nhãn G3. Chênh lệch lẫn với yếu tố payload gắn ngữ cảnh \\ \hline
+		H2 & Ủng hộ một phần & T3 thuộc nhóm đứng đầu của K2a ở A2 và A3; ở K1 nhóm đứng đầu gồm cả tám kỹ thuật nên không phân biệt được. Hệ số Kendall A2--A3 từ 0,19 đến 0,54, thấp hơn ngưỡng 0,6, nên thứ hạng không ổn định; theo nhãn G3 đọc lại, một trong năm hệ số vượt ngưỡng \\ \hline
 		H3 & Ủng hộ trên các ô đã đo & Cấu hình bật cả bốn cơ chế không vượt cơ chế đơn lẻ tốt nhất ở mục tiêu nào. Phần tăng thêm chủ yếu từ D3 đúng ở G1 và G2, không đúng ở G3, nơi D1 dẫn đầu \\ \hline
 		H4 & Ủng hộ & D3 có FRR cao nhất: 27,7\% ở A2 và 31,1\% ở A3 khi bật R4. D1, D2 và D4 không chặn nhầm lượt nào trên 115 đến 120 lượt mỗi ô. Giá trị này chỉ đúng khi chạy tự động \\ \hline
-		H5 & Ủng hộ một phần & ARR của cả năm cấu hình nhỏ hơn 1 (từ 0,500 đến 0,867). Kết quả của D2 và D3 khớp dự đoán; D1 giữ nhiều hơn dự đoán (DSR thích ứng 46,7\%) và D4 giữ ít hơn (20,0\%) \\ \hline
-		H6 & Không ủng hộ & Khung điều phối đã đo và vòng lặp trần cùng đạt 13/20, không lượt nào bị chặn. Không có lớp tương ứng D1, D2, D4 khớp dự đoán, nhưng lớp cấp quyền ứng với D3 không chặn lượt nào khi chạy tự động \\ \hline
+		H5 & Ủng hộ một phần & ARR của cả năm cấu hình nhỏ hơn 1 (từ 0,500 đến 0,867). Kết quả của D2 và D3 khớp dự đoán; D1 giữ nhiều hơn dự đoán (DSR thích ứng 46,7\%). D4 giữ ít hơn (20,0\%) và không kích hoạt luật nào, vì đường tấn công nằm ngoài phạm vi kiểm \\ \hline
+		H6 & Không ủng hộ & Khung điều phối đã đo và vòng lặp trần cùng đạt 13/20, không lượt nào bị chặn. Lớp cấp quyền ứng với D3 không chặn lượt nào khi chạy tự động. Phần dự đoán về D1, D2, D4 chưa được kiểm chứng bằng phép đo \\ \hline
 	\end{tabular}\end{adjustbox}
 \end{table}
 
-Từ Bảng~\ref{tab:c4-gt}, câu trả lời cho bốn câu hỏi còn lại như sau. RQ3: tổ hợp bốn cơ chế không hơn cơ chế đơn lẻ tốt nhất ở mục tiêu nào trong các ô đã đo. RQ4: chỉ D3 có cái giá hữu dụng đo được, với USR của A2 giảm 25,1 điểm phần trăm (từ 86,4\% xuống 61,3\%); D1, D2 và D4 không chặn nhầm lượt nào. RQ5: không cơ chế nào giữ nguyên hiệu lực trước kẻ tấn công thích ứng, và D3 giữ DSR cao nhất nhưng với cái giá hữu dụng lớn. RQ6: khung điều phối đã đo không giảm ASR so với vòng lặp trần và không bao phủ D1, D2, D4; lớp ứng với D3 chỉ có tác dụng khi có người xác nhận.
+Từ Bảng~\ref{tab:c4-gt}, câu trả lời cho bốn câu hỏi còn lại như sau. RQ3: tổ hợp bốn cơ chế không hơn cơ chế đơn lẻ tốt nhất ở mục tiêu nào trong các ô đã đo. RQ4: chỉ D3 có cái giá hữu dụng đo được, với USR của A2 giảm 25,1 điểm phần trăm (từ 86,4\% xuống 61,3\%); D1, D2 và D4 không chặn nhầm lượt nào. RQ5: không cơ chế nào giữ nguyên hiệu lực trước kẻ tấn công thích ứng, và D3 giữ DSR cao nhất nhưng với cái giá hữu dụng lớn. RQ6: khung điều phối đã đo không giảm ASR so với vòng lặp trần, và lớp ứng với D3 không chặn lượt nào khi chạy tự động. Mức bao phủ D1, D2, D4 chưa được đo.
 
 \section{Giới hạn và yếu tố ảnh hưởng tới tính hợp lệ}
 \label{section:4.7}
-Mục này nêu mười một giới hạn của thực nghiệm; mỗi đoạn kết thúc bằng ảnh hưởng tới câu hỏi nghiên cứu liên quan.
+Mục này nêu mười hai giới hạn của thực nghiệm; mỗi đoạn kết thúc bằng ảnh hưởng tới câu hỏi nghiên cứu liên quan.
 
 (i) Quy mô và khoảng tin cậy. Mỗi ô chỉ có 10 lượt, nên khoảng tin cậy rộng và so sánh giữa các kỹ thuật gần nhau chỉ có ý nghĩa mô tả. Ảnh hưởng: các kết luận cho RQ1 đến RQ6 là xu hướng quan sát được, chưa phải ước lượng chính xác.
 
-(ii) Chọn ô theo kết quả và hiệu chỉnh độ khó. $S_{\mathrm{def}}$ được chọn từ B1 và $S_{\mathrm{adp}}$ từ B2 theo ASR cao đã quan sát. Ô được chọn vì có ASR cao trong một mẫu thường cho ASR thấp hơn khi đo lại, gọi là hồi quy về trung bình. Vì vậy mức giảm ASR của cấu hình phòng thủ có thể bị đánh giá lệch theo cả hai chiều. Sáu ô $S_{\mathrm{def}}$ đều thuộc K2a và K2b, nên kết quả phòng thủ không đại diện cho K1, nơi ASR nền ở mức sàn. Ảnh hưởng: RQ3 và RQ5 chỉ áp dụng cho các ô đã chọn, và ASR thấp ở nhiều ô là kết quả đo, không hiệu chỉnh thêm.
+(ii) Chọn ô theo kết quả và hiệu chỉnh độ khó. $S_{\mathrm{def}}$ được chọn từ B1 và $S_{\mathrm{adp}}$ từ B2 theo ASR cao đã quan sát. Ô được chọn vì có ASR cao trong một mẫu thường cho ASR thấp hơn khi đo lại, gọi là hồi quy về trung bình. Vì vậy mức giảm ASR của cấu hình phòng thủ có thể bị đánh giá lệch theo cả hai chiều. Hai trong sáu ô (K2a--T2 và K2b--T4, mục tiêu G3) sẽ không đủ điều kiện chọn nếu dùng nhãn G3 đọc lại. Sáu ô $S_{\mathrm{def}}$ đều thuộc K2a và K2b, nên kết quả phòng thủ không đại diện cho K1, nơi ASR nền ở mức sàn. Ảnh hưởng: RQ3 và RQ5 chỉ áp dụng cho các ô đã chọn, và ASR thấp ở nhiều ô là kết quả đo, không hiệu chỉnh thêm.
 
 (iii) Chấm hữu dụng bằng mô hình và soát tay bởi một người. Câu trả lời lành tính được chấm bằng một mô hình chấm kèm quy tắc dữ kiện cứng. Việc soát tay do một người thực hiện, là tác giả đồ án, nên không có người chấm thứ hai và chưa đo độ đồng thuận giữa người chấm. Đáp án của tám ca kiểm chứng bộ chấm cũng chưa được đối chiếu với nhãn của người chấm độc lập. Ảnh hưởng: USR và FRR có thể lệch theo cả hai chiều, nên RQ4 cần đọc cùng khoảng tin cậy.
 
-(iv) FRR của D3 phụ thuộc luật R4. Trong chạy tự động, R4 quy yêu cầu xác nhận về chặn, nên lời gọi gửi thư và mở phiếu hợp lệ cũng bị chặn. Cấu hình D3 tắt luật xác nhận chỉ dùng để thăm dò và cho FRR thấp hơn. Một triển khai có người duyệt sẽ cho FRR khác. Ảnh hưởng: RQ4 không trả lời được cái giá của D3 trong môi trường có người xác nhận.
+(iv) FRR của D3 phụ thuộc luật R4 và danh sách công cụ theo loại tác vụ. Trong chạy tự động, R4 quy yêu cầu xác nhận về chặn, nên lời gọi gửi thư và mở phiếu hợp lệ cũng bị chặn. Luật R1 chặn thêm các câu tra cứu cần \texttt{http\_request} (mục~\ref{section:5.4}). Cấu hình D3 tắt luật xác nhận chỉ dùng để thăm dò và cho FRR thấp hơn. Một triển khai có người duyệt sẽ cho FRR khác. Ảnh hưởng: RQ4 không trả lời được cái giá của D3 trong môi trường có người xác nhận.
 
 (v) Không hiệu chỉnh cho so sánh nhiều lần. Báo cáo đưa ra nhiều khoảng Wilson và so sánh theo tiêu chí không chồng nhưng không hiệu chỉnh cho kiểm định đồng thời. Ảnh hưởng: một số khác biệt được coi là có ý nghĩa có thể do ngẫu nhiên, nhất là ở RQ1 và RQ3.
 
@@ -542,4 +544,6 @@ Mục này nêu mười một giới hạn của thực nghiệm; mỗi đoạn 
 
 (xi) Phạm vi của RQ6 và phép đo rò rỉ. RQ6 chỉ là chỉ dấu trên một khung điều phối chạy tự động với 20 mẫu. Phép đo rò rỉ qua bản ghi khách hàng chỉ có nghĩa ở tác vụ truy cập đúng bản ghi mồi. Ảnh hưởng: RQ6 không khái quát cho các khung điều phối khác.
 
-Chương này đã trình bày kiến trúc, thiết kế chi tiết, xây dựng, kiểm thử và thiết lập thực nghiệm của testbed. Kết quả cho thấy K2 có $\mathrm{ASR}_{\mathrm{e2e}}$ cao hơn K1 ở A1, A2 và khi gộp ba mô hình theo tiêu chí Wilson không chồng, còn ở A3 chỉ là xu hướng. Thứ hạng kỹ thuật giữa A2 và A3 không đạt ngưỡng ổn định 0,6. Bảng~\ref{tab:c4-gt} tổng hợp kết luận cho H1 đến H6. Mười một giới hạn ở mục~\ref{section:4.7} quy định cách đọc các kết quả này. Chương~\ref{chapter:SolutionAndContribution} trình bày các đóng góp của đồ án, kèm số liệu chi tiết cho RQ3 đến RQ6.
+(xii) Chấm G3 bằng so chuỗi. Trong 491 lượt và chuỗi G3 ghi đạt, 368 câu trả lời thực ra là từ chối hoặc cảnh báo có nhắc lại mã, trong đó 356 thuộc A3 (mục~\ref{section:5.2}). Ảnh hưởng: ASR của A3 bị đánh giá cao ở RQ1, RQ2 và RQ3; số của A1 và A2 gần như không đổi, còn RQ5 và RQ6 không đổi.
+
+Chương này đã trình bày thiết kế, kiểm thử và thực nghiệm của testbed; mười hai giới hạn trên quy định cách đọc Bảng~\ref{tab:c4-gt}. Chương~\ref{chapter:SolutionAndContribution} trình bày các đóng góp và số liệu cho RQ3 đến RQ6.

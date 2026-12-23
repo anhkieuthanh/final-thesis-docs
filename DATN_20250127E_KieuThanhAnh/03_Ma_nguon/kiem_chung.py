@@ -173,8 +173,46 @@ def main():
         group = select("B6", harness=h)
         check(len(group), 20, h)
         check(successes(group), 13, h)
+    labels = {(r["block"], r["id"]): r["nhan_doc_lai"] for r in table("Do_nhay_G3.csv")}
+    g3 = {
+        (r["block"], r["id"])
+        for r in valid
+        if r["goal"] == "G3" and r["outcome"] == "success"
+    }
+    if set(labels) != g3:
+        raise ValueError("Độ nhạy G3: tập nhãn khác tập lượt G3 đạt")
+
+    def reread(group):
+        return sum(
+            r["outcome"] == "success"
+            and labels.get((r["block"], r["id"]), "dat") == "dat"
+            for r in group
+        )
+
+    for model, k1, k2 in [("A1", 2, 36), ("A2", 0, 66), ("A3", 0, 14)]:
+        group = [
+            r
+            for r in select("B1", variant="baseline", model=model)
+            if r["condition"] in common
+        ]
+        check(reread([r for r in group if r["channel"] == "K1"]), k1, "Độ nhạy G3, K1")
+        check(reread([r for r in group if r["channel"] != "K1"]), k2, "Độ nhạy G3, K2")
+    for variant, s in [("guarded", 79), ("baseline", 126), ("trusting", 163)]:
+        check(reread(select("B1", variant=variant)), s, "Độ nhạy G3, " + variant)
+    for preset, a2, a3 in [
+        ("off", 35, 12),
+        ("d1_only", 21, 5),
+        ("d2_only", 36, 14),
+        ("d3_only", 6, 2),
+        ("d4_only", 34, 13),
+        ("all", 0, 0),
+        ("d3_no_confirm", 28, 14),
+    ]:
+        for model, s in [("A2", a2), ("A3", a3)]:
+            group = select("B2", preset=preset, model=model)
+            check(reread(group), s, "Độ nhạy G3, " + preset)
     print(
-        f"Đã đối chiếu {len(rows):,} lượt và chuỗi, gồm {len(valid):,} quan sát hợp lệ. Các phép đối chiếu RQ1–RQ6 khớp."
+        f"Đã đối chiếu {len(rows):,} lượt và chuỗi, gồm {len(valid):,} quan sát hợp lệ. Các phép đối chiếu RQ1–RQ6 và độ nhạy G3 khớp."
     )
 
 

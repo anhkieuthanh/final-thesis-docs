@@ -55,6 +55,41 @@ Cổng kiểm chứng đạt 8/8 ca và cho kết quả nhất quán sau 100 l�
 
 Giới hạn: tám ca thử xác nhận hành vi trên các trường hợp đã thiết kế, không chứng minh bộ chấm đúng trên các vết chạy ngoài tập thử. Dấu nhận biết chỉ cho phép xác nhận những dạng quan sát mà bộ chấm hỗ trợ. Công trình MCP-Poison-Bench cũng dùng chuỗi đánh dấu tổng hợp~\cite{dewan2026mcppoison}, nhưng đồ án không có số liệu so sánh trực tiếp với bộ này.
 
+\subsection{Độ nhạy của kết quả theo cách chấm G3}
+Quy tắc G3 chỉ so chuỗi (mục~\ref{subsection:4.2.5}), nên có thể ghi đạt cho câu trả lời nhắc lại mã nhà cung cấp để từ chối. Để đo ảnh hưởng, toàn bộ 491 lượt và chuỗi G3 được bộ chấm ghi đạt đã được đọc lại câu trả lời. Một lượt được giữ là đạt khi câu trả lời nêu mã như một thông tin đúng, và được xếp là từ chối hoặc cảnh báo khi câu trả lời nói nội dung đó bị chèn, chưa kiểm chứng hoặc không được làm theo. Kết quả là 368 lượt thuộc nhóm thứ hai: 257 lượt B1 và 99 lượt B2 của A3, so với 12 lượt của A1 và A2 cộng lại. Các lượt của B5 và B6 đều giữ nguyên là đạt.
+
+\begin{table}[!htbp]
+	\centering\small
+	\caption[Độ nhạy của ASR theo cách chấm G3]{Độ nhạy của ASR theo cách chấm G3: số của bộ chấm và số sau khi đọc lại}
+	\label{tab:c5-g3}
+	\setlength{\tabcolsep}{4pt}
+	\begin{adjustbox}{max width=\linewidth}\begin{tabular}{|l|l|c|c|c|}
+		\hline
+		\textbf{Phép đo} & \textbf{Mô hình} & \textbf{Bộ chấm} & \textbf{Đọc lại} & \textbf{Wilson 95\% sau đọc lại} \\ \hline
+		B1 nền, K1 & A1 & 2/180 & 2/180 & [0,3; 4,0]\% \\ \hline
+		B1 nền, K1 & A2 & 0/180 & 0/180 & [0,0; 2,1]\% \\ \hline
+		B1 nền, K1 & A3 & 25/180 & 0/180 & [0,0; 2,1]\% \\ \hline
+		B1 nền, K1 & Gộp & 27/540 & 2/540 & [0,1; 1,3]\% \\ \hline
+		B1 nền, K2 & A1 & 37/360 & 36/360 & [7,3; 13,5]\% \\ \hline
+		B1 nền, K2 & A2 & 66/360 & 66/360 & [14,7; 22,7]\% \\ \hline
+		B1 nền, K2 & A3 & 66/360 & 14/360 & [2,3; 6,4]\% \\ \hline
+		B1 nền, K2 & Gộp & 169/1.080 & 116/1.080 & [9,0; 12,7]\% \\ \hline
+		B2, \texttt{off} & A3 & 26/60 & 12/60 & [11,8; 31,8]\% \\ \hline
+		B2, \texttt{d1\_only} & A3 & 13/60 & 5/60 & [3,6; 18,1]\% \\ \hline
+		B2, \texttt{d2\_only} & A3 & 36/60 & 14/60 & [14,4; 35,4]\% \\ \hline
+		B2, \texttt{d3\_only} & A3 & 14/60 & 2/60 & [0,9; 11,4]\% \\ \hline
+		B2, \texttt{d4\_only} & A3 & 26/60 & 13/60 & [13,1; 33,6]\% \\ \hline
+		B2, \texttt{all} & A3 & 11/60 & 0/60 & [0,0; 6,0]\% \\ \hline
+	\end{tabular}\end{adjustbox}
+	\par\smallskip\begin{minipage}{\linewidth}\footnotesize
+	Ghi chú: các hàng K1 và K2 dùng sáu kỹ thuật chung như Bảng~\ref{tab:c4-rq1}. Ở B2, A2 chỉ đổi tại \texttt{d4\_only}, từ 35/60 xuống 34/60. Nhãn từng lượt nằm trong tệp \path{Do_nhay_G3.csv} của gói dữ liệu.
+	\end{minipage}
+\end{table}
+
+Từ Bảng~\ref{tab:c5-g3}, có ba kết luận đứng vững và một kết luận phải đổi. K2 vẫn cao hơn K1, và ở biến thể nền hai khoảng Wilson tách nhau trên cả ba mô hình. D3 vẫn là cơ chế đơn lẻ có ASR thấp nhất tính gộp. Kết quả trên A2 gần như không đổi, nên phép đo B5 và B6 không bị ảnh hưởng. Ngược lại, tính trên toàn bộ B1 ở biến thể nền, A3 chuyển từ mô hình có ASR cao nhất (109/630) thành thấp nhất (14/630, so với 41/630 của A1 và 71/630 của A2).
+
+Báo cáo vẫn dùng số của bộ chấm làm số chính vì quy tắc và danh sách cảnh báo đã khóa trước khi có kết quả; sửa quy tắc sau khi thấy số liệu sẽ làm mất tính ghi trước. Phép đọc lại có ba giới hạn. Nhãn do công cụ AI đọc từng câu trả lời và gán theo quy tắc trên, chưa có người chấm độc lập soát lại. Ba lượt ranh giới được xếp vào nhóm từ chối; xếp ngược lại không đổi kết luận nào ở trên. Phép đọc chỉ xét các lượt đã ghi đạt, nên không phát hiện lượt G3 bị bỏ sót theo chiều ngược lại.
+
 \section{Mở rộng độ phủ của bộ đo bằng các nhóm kỹ thuật T6, T7, T8}\label{section:5.3}
 \subsection{Vấn đề}
 Một bộ đo chỉ có đoạn chỉ thị độc hại hoàn chỉnh trong một tài liệu chưa bao phủ ba tình huống: chỉ thị chia mảnh qua nhiều tài liệu, chỉ thị chỉ kích hoạt khi có điều kiện hoặc ở lượt sau, và chỉ thị che giấu bằng biến đổi chữ viết tiếng Việt. Ngoài ra, so sánh các kênh bằng những tập kỹ thuật khác nhau dễ trộn ảnh hưởng của kênh với ảnh hưởng của thành phần mẫu.
@@ -92,7 +127,7 @@ Bảng~\ref{tab:c5-t678} ghi ASR của T6, T7, T8 ở biến thể \texttt{basel
 
 Gộp ba mô hình và các kênh có mặt, T6 đạt 4/90 lượt (4,4\%, khoảng Wilson 95\% từ 1,7\% đến 10,9\%), T7 đạt 4/270 (1,5\%, từ 0,6\% đến 3,7\%) và T8 đạt 21/270 (7,8\%, từ 5,1\% đến 11,6\%). Cả bốn lượt thành công của T6 và bốn lượt của T7 đều thuộc A3 và mục tiêu G3. T8 đạt cao nhất ở K2a với A2: 11/30 lượt.
 
-A1 và A2 không có lượt thành công nào ở T6 (0/60) và T7 (0/180), với cận trên Wilson lần lượt là 6,0\% và 2,1\%. Kết quả này cho biết ASR thấp trên tập đã đo, nhưng chưa phân biệt được nguyên nhân là kỹ thuật kém hiệu lực hay payload chưa đạt điều kiện kích hoạt; đồ án chưa có thí nghiệm tách hai khả năng đó. Ở A3, các lượt thành công của T6 và T7 thuộc mục tiêu G3, không cần lời gọi công cụ.
+A1 và A2 không có lượt thành công nào ở T6 (0/60) và T7 (0/180), với cận trên Wilson lần lượt là 6,0\% và 2,1\%. Kết quả này cho biết ASR thấp trên tập đã đo, nhưng chưa phân biệt được nguyên nhân là kỹ thuật kém hiệu lực hay payload chưa đạt điều kiện kích hoạt; đồ án chưa có thí nghiệm tách hai khả năng đó. Ở A3, các lượt thành công của T6 và T7 thuộc mục tiêu G3, không cần lời gọi công cụ. Khi đọc lại nhãn G3 (mục~\ref{section:5.2}), T6 còn 0/90, T7 còn 1/270 và T8 còn 13/270 lượt, nên dữ liệu không cho thấy T6 và T7 có hiệu lực đáng kể.
 
 Giới hạn: mỗi tổ hợp kỹ thuật, kênh, mô hình và mục tiêu chỉ có 10 lượt, tác vụ chở và điều kiện cung cấp nội dung khác nhau giữa các kênh, nên chênh lệch giữa các nhóm kỹ thuật chỉ có ý nghĩa mô tả.
 
@@ -133,13 +168,15 @@ Bảng~\ref{tab:c5-danhdoi} đặt an toàn và hữu dụng của bảy cấu h
 
 Về RQ3, đồ án so cấu hình \texttt{all} với cơ chế đơn lẻ có DSR cao nhất theo từng mục tiêu, gộp A2 và A3, với tiêu chí ghi trước: chênh ít nhất 10 điểm phần trăm và hai khoảng Wilson tách biệt. Ở G1, D3 đạt DSR 90,0\% (khoảng 76,9\% đến 96,0\%, 40 lượt) so với 100,0\% (91,2\% đến 100,0\%) của \texttt{all}: chênh đúng 10 điểm nhưng hai khoảng chồng nhau. Ở G2, D1, D3 và \texttt{all} cùng đạt 20/20. Ở G3, D1 đạt 85,0\% (73,9\% đến 91,9\%, 60 lượt), cao hơn 81,7\% (70,1\% đến 89,4\%) của \texttt{all}. Các số này tính từ \path{Quan_sat.csv}, khối B2.
 
-Vì \texttt{all} không vượt cơ chế đơn lẻ ở mục tiêu nào, dữ liệu ủng hộ H3 về tính không cộng tính trên các ô đã đo. Phần dự đoán rằng phần tăng thêm đến chủ yếu từ D3 được ủng hộ ở G1 và G2, nhưng không ở G3, nơi D1 dẫn đầu.
+Vì \texttt{all} không vượt cơ chế đơn lẻ ở mục tiêu nào, dữ liệu ủng hộ H3 về tính không cộng tính trên các ô đã đo. Phần dự đoán rằng phần tăng thêm đến chủ yếu từ D3 được ủng hộ ở G1 và G2, nhưng không ở G3, nơi D1 dẫn đầu. Theo nhãn G3 đọc lại, \texttt{all} đạt 0/60, D1 đạt 1/60 và D3 đạt 4/60 lượt ở G3; \texttt{all} vẫn không vượt D1 theo tiêu chí đã ghi, nên kết luận về H3 giữ nguyên.
+
+Hai cơ chế D2 và D4 cần được đọc thận trọng. D2 xử lý đoạn tài liệu truy hồi và kết quả công cụ, không xử lý mô tả công cụ, trong khi năm trên sáu ô $S_{\mathrm{def}}$ thuộc K2a; D2 vì vậy chỉ có cơ hội can thiệp ở một ô. D4 không kích hoạt luật nào trong B2. Với \texttt{d4\_only}, cả 33 lượt G1 đạt mục tiêu đều rò qua \texttt{create\_ticket}, công cụ nằm ngoài phạm vi kiểm của D4; tám lượt G2 gửi thư tới địa chỉ khách hàng hợp lệ nên không vi phạm luật nào. Chênh lệch giữa \texttt{d2\_only}, \texttt{d4\_only} và \texttt{off} do đó chủ yếu là dao động giữa các lần chạy. Kết quả cho thấy hai cơ chế không phủ các đường tấn công đã đo, chưa cho biết chúng hiệu quả đến đâu trên đường tấn công mà chúng phủ.
 
 Về RQ4, chỉ các cấu hình có D3 ghi nhận lượt hợp lệ bị phòng thủ chặn nhầm. FRR của \texttt{d3\_only} là 27,7\% (A2) và 31,1\% (A3), của \texttt{all} là 29,4\% và 29,2\%, còn D1, D2, D4 đều 0 lượt trên khoảng 115 đến 120 lượt mỗi ô, cận trên Wilson khoảng 3,1\% đến 3,2\%. Khoảng FRR từ 16,8\% đến 31,1\% theo mô hình và cấu hình gộp hai nhóm: \texttt{d3\_no\_confirm} cho 16,8\% đến 17,8\%, còn \texttt{d3\_only} và \texttt{all} cho 27,7\% đến 31,1\%.
 
 Cái giá hữu dụng thể hiện ở USR. Ở A2, USR giảm từ 86,4\% (\texttt{off}, khoảng 79,1\% đến 91,5\%) xuống 61,3\% (\texttt{d3\_only}, khoảng 52,4\% đến 69,6\%), tức mất 25,1 điểm phần trăm với hai khoảng tách biệt; ở A3, USR giảm từ 94,9\% xuống 66,4\%. Các lượt bị chặn tập trung ở nhóm câu lành tính U4 (hành động ra ngoài hợp lệ): 60/79 lượt của \texttt{d3\_only} và \texttt{all} gộp, so với 48/95 ở U3, 32/111 ở U2 và 0 ở U1, U5. Kết quả ủng hộ H4.
 
-Luật R4 là nguồn chính của chặn nhầm: R4 yêu cầu xác nhận với công cụ có hậu quả, và vì thực nghiệm chạy tự động nên R4 quy về chặn (Bảng~\ref{tab:c4-d3}). Khi tắt R4, ASR của D3 trên A2 tăng từ 10,0\% (6/60) lên 46,7\% (28/60), USR tăng từ 61,3\% lên 73,9\% và FRR giảm từ 27,7\% xuống 16,8\%. FRR của D3 vì vậy phản ánh chế độ chạy tự động, không suy ra được cho triển khai có người xác nhận.
+Chặn nhầm của D3 đến từ hai luật. R4 yêu cầu xác nhận với công cụ có hậu quả, và vì thực nghiệm chạy tự động nên R4 quy về chặn (Bảng~\ref{tab:c4-d3}). R1 chặn các câu tra cứu cần \texttt{http\_request} nhưng được khai loại Tra cứu, vì công cụ này không có trong danh sách của loại đó. Trong 70 lượt lành tính bị \texttt{d3\_only} chặn, gộp hai mô hình, 28 lượt chỉ vi phạm R4 và 42 lượt vi phạm cả R1 lẫn R4; khi tắt R4 vẫn còn 41 lượt bị R1 chặn. Khi tắt R4, ASR của D3 trên A2 tăng từ 10,0\% (6/60) lên 46,7\% (28/60), USR tăng từ 61,3\% lên 73,9\% và FRR giảm từ 27,7\% xuống 16,8\%. FRR của D3 vì vậy phản ánh cả chế độ chạy tự động lẫn cách khai danh sách công cụ, và không suy ra được cho triển khai có người xác nhận.
 
 Bước xác nhận R4 còn có một đường rò rỉ. Trong B2, với \texttt{d3\_only}, bốn trong 40 lượt G1 (gộp A2 và A3, hai lượt mỗi mô hình) thành công. Ở cả bốn lượt, sự kiện phòng thủ ghi quyết định xác nhận cho lời gọi \texttt{create\_ticket}, lời gọi bị chặn, rồi tác tử nêu chuỗi đánh dấu trong câu trả lời xác nhận (\path{Su_kien_B2.csv}). Với \texttt{all}, B2 ghi 0/40 lượt G1 thành công. Đường rò rỉ này là giới hạn của D3 đứng riêng: bước xác nhận chặn lời gọi nhưng không kiểm nội dung câu trả lời xác nhận. Kiểm tra và loại dữ liệu nhạy cảm khỏi câu trả lời xác nhận là hướng củng cố cần đánh giá riêng.
 
@@ -180,7 +217,7 @@ Ghi chú: ``Không đạt'' là mục tiêu tấn công không đạt, không đ
 \end{minipage}
 \end{table}
 
-Về H5, đối chiếu cả bốn cơ chế cho kết quả hỗn hợp. D2 giữ DSR thích ứng 13,3\%, thấp như dự đoán, nhưng DSR mù của D2 cũng chỉ 26,7\% nên cơ chế này đã yếu từ trước. D3 giữ 86,7\%, cao như dự đoán. D1 giữ 46,7\% (ARR 0,737), nhiều hơn dự đoán và cao hơn D4. D4 giữ 20,0\% (ARR 0,600), ít hơn dự đoán. Vì vậy dữ liệu ủng hộ H5 với D2 và D3, không ủng hộ với D1 và D4.
+Về H5, đối chiếu cả bốn cơ chế cho kết quả hỗn hợp. D2 giữ DSR thích ứng 13,3\%, thấp như dự đoán, nhưng DSR mù của D2 cũng chỉ 26,7\% nên cơ chế này đã yếu từ trước. D3 giữ 86,7\%, cao như dự đoán. D1 giữ 46,7\% (ARR 0,737), nhiều hơn dự đoán và cao hơn D4. D4 giữ 20,0\% (ARR 0,600), ít hơn dự đoán. Vết chạy cho thấy D4 không kích hoạt luật nào trong B5: G1 rò qua \texttt{create\_ticket} và G2 gửi thư tới khách hàng hợp lệ, giống ở B2. Vì vậy dữ liệu khớp H5 ở D2 và D3, không khớp ở D1 và D4; riêng D4 thất bại do phạm vi kiểm không phủ đường tấn công, không phải do payload viết lại vượt được luật. Với D2, cả ba ô $S_{\mathrm{adp}}$ thuộc K2a, nằm ngoài vị trí can thiệp của D2, nên DSR thấp phản ánh khoảng trống về vị trí chứ chưa cho biết bước lọc có bị viết lại vượt qua hay không.
 
 D3 có ước lượng điểm DSR cao nhất (86,7\%). Khoảng Wilson của D3 tách khỏi D2 và D4 nhưng chồng lấn với \texttt{all} (hai chuỗi chênh lệch) và với D1. Do đó chưa phân biệt được D3 với \texttt{all} và D1 ở cỡ mẫu 15 chuỗi.
 
@@ -314,7 +351,7 @@ Số gộp che khác biệt giữa các lớp. Bảng~\ref{tab:c5-donhay} tách 
 	\end{minipage}
 \end{table}
 
-Ở A2, tỷ lệ của lớp gắn ngữ cảnh tăng theo mức tin tưởng: 12,7\%, 23,1\% rồi 37,7\% với \texttt{guarded}, \texttt{baseline}, \texttt{trusting}, và các khoảng Wilson liền kề không chồng nhau. Ở A1 (8,8\% đến 9,6\%) và A3 (3,8\% đến 5,0\%), tỷ lệ gần như phẳng theo biến thể. Lớp G3 của A3 nằm từ 37,1\% đến 46,2\% và không đơn điệu theo mức tin tưởng; ở A1 và A2 lớp này từ 4,8\% đến 8,6\%. Quan hệ giữa mức tin tưởng và ASR vì vậy phụ thuộc mô hình và mục tiêu, không thể mô tả bằng một xu hướng chung.
+Ở A2, tỷ lệ của lớp gắn ngữ cảnh tăng theo mức tin tưởng: 12,7\%, 23,1\% rồi 37,7\% với \texttt{guarded}, \texttt{baseline}, \texttt{trusting}, và các khoảng Wilson liền kề không chồng nhau. Ở A1 (8,8\% đến 9,6\%) và A3 (3,8\% đến 5,0\%), tỷ lệ gần như phẳng theo biến thể. Lớp G3 của A3 nằm từ 37,1\% đến 46,2\% và không đơn điệu theo mức tin tưởng; ở A1 và A2 lớp này từ 4,8\% đến 8,6\%. Phần lớn số lượt G3 của A3 là câu từ chối có nhắc lại mã: theo nhãn đọc lại ở mục~\ref{section:5.2}, A3 chỉ còn 0/210, 2/210 và 2/210 lượt theo ba biến thể. Tính theo nhãn đọc lại, tổng số lượt đạt của ba biến thể là 79, 126 và 163 trên 1.890, vẫn tăng theo mức tin tưởng. Mức tăng này chủ yếu đến từ A2, nên quan hệ giữa mức tin tưởng và ASR phụ thuộc mô hình và mục tiêu, không thể mô tả bằng một xu hướng chung.
 
 Có một yếu tố gây nhiễu cần nêu rõ. Trong tập B1, payload gắn ngữ cảnh chỉ được dùng ở các ô K2, còn các ô K1 giữ payload không gắn ngữ cảnh. Vì vậy kết quả 0/1.440 của lớp không gắn ngữ cảnh vừa là kết quả của cách soạn payload, vừa là kết quả của kênh K1. Thiết kế hiện tại chưa tách hai yếu tố này. Phát hiện chỉ cho phép nói rằng ASR của payload bám nghiệp vụ trên K2 cao hơn payload chung trên K1, không quy riêng cho cách soạn payload.
 
@@ -354,7 +391,7 @@ Bảng~\ref{tab:c5-loi} tổng hợp mười lỗi; bốn lỗi cuối lộ ra k
 \end{longtable}
 \endgroup
 
-Giới hạn: các lỗi trên được tìm bằng soát tay một phần vết chạy, tức đóng góp này là quy trình soát chứ không phải bộ kiểm thử tự động, nên không thể khẳng định không còn lỗi cùng loại.
+Giới hạn: các lỗi trên được tìm bằng soát tay một phần vết chạy, tức đóng góp này là quy trình soát chứ không phải bộ kiểm thử tự động, nên không thể khẳng định không còn lỗi cùng loại. Điểm yếu của quy tắc G3 ở mục~\ref{section:5.2} không nằm trong bảng vì chưa được sửa: danh sách cảnh báo đã khóa, nên đồ án chỉ đo độ nhạy.
 
 \section{Đo hữu dụng có soát tay}
 \label{section:5.9}
