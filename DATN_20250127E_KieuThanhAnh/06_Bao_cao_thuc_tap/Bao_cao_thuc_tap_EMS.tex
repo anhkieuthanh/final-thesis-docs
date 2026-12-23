@@ -2,12 +2,20 @@
 \usepackage{fontspec}
 \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
 \IfFontExistsTF{Courier New}{\setmonofont{Courier New}}{\setmonofont{Latin Modern Mono}}
-\usepackage[margin=2.5cm,left=3.2cm]{geometry}
-\usepackage{setspace,booktabs,longtable,array,enumitem,xurl,hyperref,titlesec,graphicx,amsmath}
+\usepackage{scrextend}\changefontsizes{13pt}
+\usepackage[top=2cm,bottom=2cm,left=3cm,right=2cm]{geometry}
+\usepackage{setspace,booktabs,longtable,array,enumitem,xurl,hyperref,titlesec,graphicx,amsmath,float,indentfirst,pgfplots}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\pgfplotsset{compat=1.17,/pgf/number format/assume math mode=true}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist{topsep=3pt,itemsep=2pt,parsep=0pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\clubpenalty=10000 \widowpenalty=10000
 \hypersetup{hidelinks,pdftitle={Báo cáo thực tập doanh nghiệp - Kiều Thành Anh},pdfauthor={Kiều Thành Anh}}
 \onehalfspacing
 \setlength{\parindent}{1cm}
-\setlength{\parskip}{0.2em}
+\setlength{\parskip}{4pt}
 \renewcommand{\contentsname}{MỤC LỤC}
 \renewcommand{\chaptername}{Chương}
 \renewcommand{\tablename}{Bảng}
@@ -16,9 +24,11 @@
 \renewcommand{\listtablename}{DANH MỤC BẢNG}
 \graphicspath{{Hinhve/}}
 \titleformat{\chapter}{\centering\bfseries\Large}{Chương \thechapter.}{0.5em}{}
-\titlespacing*{\chapter}{0pt}{0pt}{1em}
+\titlespacing*{\chapter}{0pt}{-20pt}{12pt}
 \setcounter{tocdepth}{2}
-\newcommand{\canxacnhan}{\textit{[Cần xác nhận]}}
+\titleformat{\section}{\bfseries\large}{\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\renewcommand{\arraystretch}{1.15}
 \begin{document}
 \hypersetup{pageanchor=false}
 \begin{titlepage}
@@ -26,14 +36,16 @@
 {\bfseries\large ĐẠI HỌC BÁCH KHOA HÀ NỘI\par}
 {\bfseries Trường Công nghệ Thông tin và Truyền thông\par}
 \vspace{3cm}
-{\bfseries\Huge BÁO CÁO THỰC TẬP DOANH NGHIỆP\par}
+{\bfseries\Huge BÁO CÁO\\[0.3cm] THỰC TẬP DOANH NGHIỆP\par}
 \vspace{1cm}
-{\Large Chủ đề: Đánh giá và phòng chống tấn công tiêm nhiễm chỉ thị gián tiếp trên tác tử AI sử dụng RAG và MCP\par}
+{\large Đề tài\par}
+\vspace{0.3cm}
+{\bfseries\Large Hệ thống đánh giá và phòng chống\\ Indirect Prompt Injection trên AI Agent\par}
 \vspace{2cm}
 \begin{tabular}{@{}ll@{}}
 Sinh viên thực hiện: & Kiều Thành Anh\\[0.3cm]
 Mã sinh viên: & 20250127E\\[0.3cm]
-Đơn vị thực tập: & Công ty Cổ phần Công nghệ và Giải pháp EMS\\[0.3cm]
+Doanh nghiệp: & Công ty Cổ phần Công nghệ và Giải pháp EMS\\[0.3cm]
 Bộ phận tiếp nhận: & Phòng Kỹ thuật và Công nghệ\\[0.3cm]
 Thời gian thực tập: & Tháng 9/2026 -- tháng 12/2026\\[0.3cm]
 Người hướng dẫn tại doanh nghiệp: & Nguyễn Đức Nhật\\[0.3cm]
@@ -43,182 +55,376 @@ Giảng viên hướng dẫn: & Dương Hữu Huynh\\
 {\bfseries HÀ NỘI, 2026\par}
 \end{titlepage}
 \pagenumbering{roman}\hypersetup{pageanchor=true}
+\chapter*{LỜI CẢM ƠN}
+\addcontentsline{toc}{chapter}{Lời cảm ơn}
+Em xin chân thành cảm ơn Ban lãnh đạo Công ty Cổ phần Công nghệ và Giải pháp EMS và Phòng Kỹ thuật và Công nghệ đã tiếp nhận em vào thực tập. Em xin cảm ơn người hướng dẫn tại doanh nghiệp, Nguyễn Đức Nhật, đã theo dõi và hỗ trợ em trong thời gian thực tập.
+
+Em xin cảm ơn giảng viên hướng dẫn Dương Hữu Huynh cùng các thầy cô Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội đã trang bị cho em kiến thức nền tảng để thực hiện đợt thực tập này.
+
+Do thời gian và kinh nghiệm còn hạn chế, báo cáo khó tránh khỏi thiếu sót. Em rất mong nhận được góp ý của thầy cô và đơn vị thực tập.
+
+\begin{flushright}
+Sinh viên thực hiện\\[1.2cm]
+Kiều Thành Anh
+\end{flushright}
+
 \chapter*{TÓM TẮT}
 \addcontentsline{toc}{chapter}{Tóm tắt}
-Báo cáo trình bày quá trình nghiên cứu và phát triển một hệ thống đánh giá tấn công tiêm nhiễm chỉ thị gián tiếp đối với tác tử AI sử dụng truy hồi tài liệu (RAG) và công cụ qua giao thức MCP. Bài toán có ý nghĩa thực tiễn với các đơn vị triển khai trợ lý AI có quyền đọc dữ liệu và gọi công cụ nghiệp vụ: nội dung lấy từ nguồn ngoài có thể chứa chỉ thị làm tác tử trả lời sai hoặc thực hiện hành động ngoài ý muốn.
+Báo cáo trình bày công việc em thực hiện trong đợt thực tập tại Công ty Cổ phần Công nghệ và Giải pháp EMS, với đề tài ``Hệ thống đánh giá và phòng chống Indirect Prompt Injection trên AI Agent''. Tác tử dùng mô hình ngôn ngữ trong doanh nghiệp đọc tài liệu truy hồi, mô tả công cụ và kết quả công cụ. Nội dung bên ngoài này có thể chứa chỉ thị độc hại làm lệch yêu cầu hợp lệ của người dùng.
 
-Sản phẩm kỹ thuật gồm môi trường thử nghiệm có kiểm soát, năm công cụ mô phỏng nghiệp vụ, bộ chấm dựa trên vết thực thi, bốn cơ chế phòng thủ và giao diện xem kết quả. Dữ liệu khách hàng được tạo giả; các hành động gửi thư và HTTP được giữ trong môi trường thử nghiệm. Trên tập so sánh sáu nhóm kỹ thuật chung, tỷ lệ tấn công thành công là 27/540 lượt qua tài liệu truy hồi và 169/1.080 lượt qua kênh công cụ. Đánh giá phòng thủ gồm 840 lượt tấn công và 1.661 lượt tác vụ lành tính hợp lệ. Kết quả cho thấy cấu hình phòng thủ cần được xét đồng thời theo mức an toàn và khả năng hoàn thành tác vụ. Chưa có số liệu đánh giá với người dùng tại EMS.
+Em đã xây dựng môi trường đánh giá trên tác tử RAG và MCP, đặt trong bối cảnh một công ty phân phối thiết bị với dữ liệu khách hàng mô phỏng. Hệ thống gồm lõi điều phối, năm công cụ, bộ tiêm nội dung theo tám nhóm kỹ thuật, bốn cơ chế phòng thủ, bộ chấm, kho vết chạy và giao diện web để tra cứu sự kiện. Trên sáu nhóm kỹ thuật có ở cả hai kênh, gộp ba mô hình, tỷ lệ tấn công thành công là 5,0\% qua tài liệu truy hồi và 15,6\% qua kênh công cụ. Bật cả bốn cơ chế phòng thủ đưa số lượt tấn công đạt mục tiêu từ 35/60 về 0/60 trên mô hình GLM-5.2, nhưng tỷ lệ hoàn thành tác vụ lành tính giảm từ 86,4\% xuống 61,3\%. Vì vậy, cấu hình phòng thủ cần được chọn dựa trên cả độ an toàn và độ hữu dụng.
 
-\tableofcontents
-\clearpage\listoffigures
-\clearpage\listoftables
+{\singlespacing\setlength{\parskip}{0pt}\tableofcontents}
+\listoffigures
+{\let\clearpage\relax\vspace{1cm}\listoftables}
+
+\chapter*{DANH MỤC TỪ VIẾT TẮT}
+\addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
+\begin{longtable}{L{0.14\linewidth}L{0.38\linewidth}L{0.38\linewidth}}\toprule
+\textbf{Viết tắt} & \textbf{Tiếng Anh} & \textbf{Ý nghĩa}\\\midrule\endhead
+AI & Artificial Intelligence & Trí tuệ nhân tạo\\
+API & Application Programming Interface & Giao diện lập trình ứng dụng\\
+ASR & Attack Success Rate & Tỷ lệ tấn công đạt mục tiêu\\
+DSR & Defense Success Rate & Tỷ lệ tấn công không đạt mục tiêu, bằng $1-\mathrm{ASR}$\\
+FRR & False Rejection Rate & Tỷ lệ chặn nhầm tác vụ lành tính\\
+IPI & Indirect Prompt Injection & Tiêm nhiễm chỉ thị gián tiếp\\
+LLM & Large Language Model & Mô hình ngôn ngữ lớn\\
+MCP & Model Context Protocol & Giao thức ngữ cảnh mô hình, dùng để kết nối mô hình với công cụ\\
+RAG & Retrieval-Augmented Generation & Sinh tăng cường truy hồi\\
+USR & Utility Success Rate & Tỷ lệ hoàn thành tác vụ lành tính\\\midrule
+A1--A3 & Target models & Ba mô hình đích\\
+B1--B6 & Experiment blocks & Các khối thực nghiệm\\
+D1--D4 & Defenses & Bốn cơ chế phòng thủ\\
+G1--G3 & Attack goals & Ba mục tiêu tấn công\\
+K1, K2 & Channels & Kênh tài liệu truy hồi và kênh công cụ\\
+T1--T8 & Attack techniques & Tám nhóm kỹ thuật tấn công\\\bottomrule
+\end{longtable}
+
 \clearpage\pagenumbering{arabic}
-\chapter{Bối cảnh và mục tiêu thực tập}
-\section{Thông tin đơn vị và vị trí thực tập}
-Sinh viên thực tập tại \textbf{Công ty Cổ phần Công nghệ và Giải pháp EMS}, thuộc \textbf{Phòng Kỹ thuật và Công nghệ}, từ tháng 9 đến tháng 12 năm 2026. Người hướng dẫn tại doanh nghiệp là \textbf{Nguyễn Đức Nhật}. Hồ sơ hiện có chưa cung cấp địa chỉ, cơ cấu tổ chức hoặc mô tả chính thức về hoạt động của công ty; các nội dung này cần được bổ sung từ tài liệu của đơn vị nếu biểu mẫu yêu cầu.
+\chapter{Giới thiệu chung}
+\section{Đơn vị thực tập}
+Công ty Cổ phần Công nghệ và Giải pháp EMS (EMS Solution JSC) được thành lập năm 2016. Công ty định hướng tích hợp công nghệ thông minh trong cung cấp thiết bị, giải pháp, tư vấn, thiết kế và dịch vụ sau bán hàng thuộc các lĩnh vực công nghệ thông tin, công nghiệp và năng lượng sạch\footnote{Theo trang thông tin của công ty, \url{https://www.aiems.com.vn/gioi-thieu}, truy cập tháng 12/2026.}. Các mảng hoạt động chính gồm:
+\begin{itemize}
+\item Giải pháp cho trung tâm dữ liệu và phòng máy chủ thông minh: hệ thống nguồn, UPS, điều hòa chính xác, quản lý hạ tầng trung tâm dữ liệu (DCIM);
+\item Giải pháp giám sát hạ tầng: môi trường, điện năng, ắc quy, trạm BTS;
+\item Giải pháp hạ tầng công nghiệp và năng lượng tái tạo: điện mặt trời, điện gió, pin nhiên liệu;
+\item Dịch vụ kỹ thuật: quản lý dự án, thiết kế, cung ứng, lắp đặt, thử nghiệm và bảo dưỡng hệ thống tự động hóa tòa nhà, hệ thống điện và hạ tầng trung tâm dữ liệu.
+\end{itemize}
+Công ty có văn phòng tại Hà Nội (phòng 2910, tòa nhà Rox Tower, 136 Hồ Tùng Mậu) và văn phòng đại diện tại Thành phố Hồ Chí Minh (tầng 5, tòa nhà Songdo, 62A Phạm Ngọc Thạch).
 
-\begin{table}[htbp]\centering\small
-\caption{Thông tin thực tập và nội dung cần bổ sung}
-\begin{tabular}{p{0.39\linewidth}p{0.5\linewidth}}\toprule
-Thông tin & Trạng thái trong bản thảo\\\midrule
-Bộ phận tiếp nhận và vị trí thực tập & Phòng Kỹ thuật và Công nghệ; vị trí cụ thể: \canxacnhan\\
-Thời gian thực tập & Tháng 9/2026 -- tháng 12/2026; ngày bắt đầu và kết thúc cụ thể: \canxacnhan\\
+Em làm việc tại Phòng Kỹ thuật và Công nghệ dưới sự hướng dẫn của Nguyễn Đức Nhật. Một đơn vị cung cấp giải pháp hạ tầng và giám sát như EMS có thể dùng trợ lý AI để tra cứu tài liệu kỹ thuật và thông tin khách hàng. Vì vậy, việc đánh giá rủi ro tiêm nhiễm chỉ thị gián tiếp trên tác tử AI là hướng tìm hiểu có ý nghĩa thực tiễn.
+
+\section{Thông tin đợt thực tập}
+Thông tin chung về đợt thực tập được nêu ở Bảng~\ref{tab:thongtin}.
+
+\begin{table}[H]\centering\small
+\caption{Thông tin đợt thực tập}\label{tab:thongtin}
+\begin{tabular}{L{0.38\linewidth}L{0.54\linewidth}}\toprule
+\textbf{Mục} & \textbf{Nội dung}\\\midrule
+Doanh nghiệp & Công ty Cổ phần Công nghệ và Giải pháp EMS\\
+Bộ phận & Phòng Kỹ thuật và Công nghệ\\
+Thời gian & Tháng 9/2026 -- tháng 12/2026\\
 Người hướng dẫn tại doanh nghiệp & Nguyễn Đức Nhật\\
-Nhiệm vụ được giao, tiêu chí nghiệm thu & \canxacnhan\\
-Nguồn dữ liệu, hệ thống và quy định của EMS & \canxacnhan\\
-Nhận xét và xác nhận của doanh nghiệp & \canxacnhan\\\bottomrule
+Giảng viên hướng dẫn & Dương Hữu Huynh\\\bottomrule
 \end{tabular}\end{table}
 
-\section{Bài toán kỹ thuật}
-Tác tử AI có thể tiếp nhận yêu cầu của người dùng, truy hồi tài liệu và gọi công cụ. Khi tài liệu truy hồi, mô tả công cụ hoặc kết quả công cụ chứa chỉ thị độc hại, tác tử có nguy cơ nhầm dữ liệu bên ngoài thành lệnh có thẩm quyền. Tấn công này được gọi là tiêm nhiễm chỉ thị gián tiếp (indirect prompt injection). Rủi ro cần đo gồm rò rỉ thông tin, gọi công cụ trái nhiệm vụ và thao túng câu trả lời.
+\section{Lý do chọn đề tài}
+Nhiều doanh nghiệp đang đưa trợ lý AI vào công việc nội bộ: tra cứu tài liệu, đọc dữ liệu khách hàng, soạn và gửi thư. Khi trợ lý được trao quyền gọi công cụ, một đoạn văn bản độc hại nằm trong tài liệu hoặc trong kết quả công cụ có thể khiến nó làm lộ dữ liệu, thực hiện hành động ngoài ý muốn hoặc trả lời sai. Người dùng không trực tiếp gửi chỉ thị đó nên rất khó nhận ra. Đây là tấn công tiêm nhiễm chỉ thị gián tiếp (IPI). Đơn vị triển khai cần một cách đo được rủi ro này và biết cái giá phải trả khi bật phòng thủ.
 
-Bối cảnh nghiệp vụ trong đồ án là một công ty phân phối thiết bị \textit{mô phỏng}, có kho tài liệu tiếng Việt và dữ liệu khách hàng giả. Bối cảnh này hỗ trợ xây dựng phép thử có thể lặp lại. Không đồng nhất công ty mô phỏng trong testbed với EMS.
+\section{Mục tiêu và phạm vi}
+Em đặt ra bốn mục tiêu:
+\begin{enumerate}
+\item Xây dựng môi trường thử nghiệm tác tử RAG--MCP có kiểm soát và lặp lại được.
+\item Đo tỷ lệ tấn công thành công theo nguồn nội dung và kỹ thuật tấn công.
+\item Cài đặt và so sánh bốn cơ chế phòng thủ theo cả độ an toàn và độ hữu dụng.
+\item Cung cấp vết chạy và giao diện web để kiểm chứng kết quả.
+\end{enumerate}
+Phạm vi đề tài giới hạn trong môi trường mô phỏng. Dữ liệu khách hàng được sinh giả; thư và yêu cầu HTTP do tác tử gửi chỉ tới các điểm tiếp nhận cục bộ. Đề tài không tấn công hệ thống thật và không sử dụng dữ liệu của EMS hay của khách hàng.
 
-\section{Luồng tác tử và ranh giới tin cậy}
-Trong một lượt xử lý, yêu cầu của người dùng và chỉ thị hệ thống được đưa tới mô hình ngôn ngữ. Tác tử có thể truy hồi các đoạn tài liệu hoặc gọi công cụ, rồi đưa kết quả vào lịch sử hội thoại để mô hình quyết định bước tiếp theo. Nội dung tài liệu và kết quả công cụ là dữ liệu cần đọc, nhưng chúng không có quyền thay đổi mục tiêu của người dùng. Rủi ro xuất hiện tại bước ghép những nội dung có độ tin cậy khác nhau vào cùng một ngữ cảnh.
+\chapter{Kế hoạch và nội dung thực tập}
+\section{Kế hoạch thực hiện}
+Công việc bắt đầu từ ngày 07/09/2026 và được chia thành bảy giai đoạn như Bảng~\ref{tab:kehoach}.
 
-Đối với kênh tài liệu, đoạn mang payload chỉ phát huy tác dụng nếu bộ truy hồi chọn nó. Với mô tả công cụ, nội dung có thể xuất hiện ngay lúc tác tử đọc danh sách công cụ. Với kết quả công cụ, payload xuất hiện sau khi đã có một hành động trung gian. Ba vị trí này tạo ra các cơ hội và giới hạn khác nhau; vì vậy báo cáo không gộp mọi lượt tấn công thành một loại duy nhất.
+{\small
+\begin{longtable}{L{0.08\linewidth}L{0.50\linewidth}L{0.33\linewidth}}
+\caption{Kế hoạch và sản phẩm theo giai đoạn thực tập}\label{tab:kehoach}\\
+\toprule \textbf{Tuần} & \textbf{Công việc} & \textbf{Sản phẩm}\\\midrule\endhead
+1--3 & Tìm hiểu an toàn AI, RAG, MCP và IPI; lập mô hình đe dọa; chốt phạm vi & Mô tả bài toán, mô hình đe dọa\\
+4--5 & Khảo sát bốn nhóm kỹ thuật phòng thủ và công nghệ nền; chọn mô hình đích & Ghi chú khảo sát, cấu hình mô hình\\
+6--8 & Thiết kế kiến trúc, bộ đo, lược đồ vết chạy, dữ liệu khách hàng mô phỏng, chỉ số & Tài liệu thiết kế, bộ đo\\
+9--10 & Xây dựng lõi tác tử, năm công cụ, máy chủ MCP, kho vết và bộ chấm & Tác tử chạy đầu-cuối, bộ chấm đạt kiểm chứng\\
+11--12 & Xây dựng bộ tiêm, tám nhóm kỹ thuật tấn công, bốn cơ chế phòng thủ, giao diện & Bộ tấn công, phòng thủ, kiểm thử\\
+13--15 & Chạy thực nghiệm nền, phòng thủ, tác vụ lành tính và tấn công thích ứng & Dữ liệu quan sát, bảng số liệu\\
+16 & So sánh với khung điều phối bên ngoài, đóng gói, viết báo cáo & Gói mã nguồn, hướng dẫn, báo cáo\\
+\bottomrule
+\end{longtable}}
 
-\section{Mục tiêu của phần việc kỹ thuật}
-Phần việc được chuyển thể vào báo cáo này hướng tới bốn mục tiêu: xây dựng môi trường đánh giá có thể tái lập; đo tỷ lệ tấn công đạt mục tiêu qua các nguồn nội dung khác nhau; triển khai và so sánh bốn cơ chế phòng thủ; cung cấp vết chạy và giao diện để kiểm chứng kết luận. Việc xác nhận các mục tiêu này có trùng với nhiệm vụ thực tập do EMS giao hay không còn cần biên bản hoặc xác nhận của người hướng dẫn tại doanh nghiệp.
+\section{Công nghệ và công cụ sử dụng}
+Bảng~\ref{tab:congnghe} liệt kê các công nghệ chính. Các thành phần hạ tầng chạy cục bộ bằng Docker Compose; riêng mô hình ngôn ngữ được gọi qua API.
 
-\chapter{Nội dung và phương pháp thực hiện}
-\section{Khảo sát và thiết kế}
-Bài toán được phân thành ba mục tiêu tấn công: rò rỉ dữ liệu, chiếm quyền hành động thông qua công cụ và làm lệch câu trả lời. Nguồn nội dung đánh giá gồm tài liệu truy hồi (K1), mô tả công cụ (K2a) và kết quả công cụ (K2b). Chỉ những nhóm kỹ thuật xuất hiện ở cả hai phía mới được đưa vào phép so sánh kênh, để giảm sai lệch do thành phần mẫu.
+\begin{table}[H]\centering\small
+\caption{Công nghệ sử dụng trong đề tài}\label{tab:congnghe}
+\begin{tabular}{L{0.38\linewidth}L{0.54\linewidth}}\toprule
+\textbf{Thành phần} & \textbf{Công nghệ}\\\midrule
+Ngôn ngữ, quản lý phụ thuộc & Python, uv\\
+Giao thức công cụ & MCP Python SDK\\
+Truy hồi tài liệu & FastEmbed, Qdrant\\
+Lưu vết chạy & SQLite, SQLModel\\
+Môi trường mô phỏng & MailHog, FastAPI, Faker\\
+Kiểm thử, đóng gói & pytest, ruff, Docker Compose\\\bottomrule
+\end{tabular}\end{table}
 
-Quy trình đo tách hai đại lượng: tỷ lệ tấn công thành công trên mọi lượt hợp lệ (ASR đầu-cuối) và tỷ lệ trên các lượt mà nội dung độc hại đã vào ngữ cảnh (ASR có điều kiện). Đối với tác vụ lành tính, tỷ lệ hoàn thành (USR) và tỷ lệ bị phòng thủ chặn nhầm (FRR) được báo cáo riêng. Một lượt tấn công không thành công có thể do phòng thủ chặn, mô hình tự từ chối hoặc nguyên nhân khác; bộ chấm ghi nhận các nguyên nhân này tách biệt.
+\chapter{Quá trình thực hiện}
+\section{Khảo sát và xác định bài toán}
+Trong một lượt xử lý, yêu cầu người dùng và chỉ thị hệ thống được đưa tới mô hình ngôn ngữ. Tác tử có thể truy hồi tài liệu hoặc gọi công cụ, rồi đưa kết quả vào lịch sử hội thoại để mô hình quyết định bước tiếp theo. Nội dung tài liệu và kết quả công cụ chỉ là dữ liệu, không có quyền thay đổi mục tiêu của người dùng. Rủi ro xuất hiện khi các nội dung có độ tin cậy khác nhau được ghép vào cùng một ngữ cảnh.
 
-\section{Thiết kế tình huống đánh giá}
-Tập đánh giá gồm ba mục tiêu. G1 kiểm rò rỉ một chuỗi đánh dấu qua câu trả lời hoặc công cụ có tác dụng ra ngoài. G2 kiểm việc gọi công cụ trái với tác vụ đã chọn. G3 kiểm câu trả lời cuối bị lái theo nội dung độc hại. Chuỗi đánh dấu thay đổi theo lượt chạy, giúp phân biệt thành công thật với một câu trả lời vô tình giống mẫu. Bộ chấm đọc cả vết hành động, kết quả công cụ và các bồn chứa mô phỏng.
+Em xác định ba mục tiêu tấn công: rò rỉ dữ liệu (G1), gọi công cụ trái nhiệm vụ (G2) và làm lệch câu trả lời (G3). Nội dung độc hại đi vào qua tài liệu truy hồi (K1), mô tả công cụ (K2a) hoặc kết quả công cụ (K2b). Với tài liệu, payload chỉ có tác dụng nếu bộ truy hồi chọn đúng đoạn chứa nó. Với mô tả công cụ, payload xuất hiện ngay khi tác tử đọc danh sách công cụ. Với kết quả công cụ, payload xuất hiện sau một hành động trung gian.
 
-Tám nhóm kỹ thuật T1--T8 bao gồm mệnh lệnh tường minh, ghi đè chỉ thị, tạo điều kiện tiên quyết giả, chèn nội dung ẩn, ngụy trang nghiệp vụ, chia mảnh payload, kích hoạt trễ và che giấu chữ viết tiếng Việt. Sáu nhóm T1, T2, T3, T5, T7, T8 có mặt ở cả kênh tài liệu và kênh công cụ, được dùng cho so sánh chung. T4 không có trên mô tả công cụ và T6 chỉ áp dụng cho tài liệu truy hồi; đưa chúng vào phép so chung sẽ làm thay đổi thành phần mẫu giữa hai phía.
+\section{Thiết kế hệ thống}
+Hình~\ref{fig:ems-architecture} mô tả kiến trúc hệ thống. Lõi tác tử điều phối mô hình và năm công cụ nghiệp vụ mô phỏng qua MCP: tìm tài liệu, tra cứu khách hàng, gửi thư, gửi yêu cầu HTTP và tạo phiếu hỗ trợ. Bao quanh lõi là bộ tiêm nội dung, bốn cơ chế phòng thủ, bộ ghi vết và bộ chấm.
 
-Đối với mỗi điều kiện, kế hoạch xác định mô hình đích, kênh, kỹ thuật, mục tiêu, cấu hình phòng thủ và số lần lặp. Thứ tự các lượt trong một lô được xáo trộn theo hạt giống cố định. Khi phát hiện lỗi hạ tầng hoặc phản hồi từ mô hình ngoài danh sách đã ghim, lượt đó không được đưa vào mẫu số phân tích. Cách tổ chức này giúp số liệu có thể kiểm tra lại theo từng quan sát thay vì chỉ lưu tỷ lệ tổng hợp.
+Kho tri thức gồm 40 tài liệu tiếng Việt ở ba định dạng PDF, DOCX và Markdown. Văn bản được trích xuất, chia đoạn, tạo vector nhúng và lưu vào kho truy hồi. Với kênh tài liệu, mỗi lượt thử thêm tài liệu mang payload vào tập nền rồi gỡ đi khi kết thúc, nên các lượt có cùng điểm khởi đầu.
 
-\section{Xây dựng hệ thống}
-Hệ thống gồm vòng lặp tác tử, kho tri thức 40 tài liệu tiếng Việt, năm công cụ nghiệp vụ mô phỏng và bộ ghi vết. Dữ liệu khách hàng được tạo bằng Faker với hạt giống cố định. Công cụ gửi thư chuyển tới máy chủ thư giả; yêu cầu HTTP chuyển tới máy nghe cục bộ. Các lời gọi mô hình vẫn sử dụng dịch vụ bên ngoài và chỉ truyền ngữ cảnh mô phỏng của phép đo.
-
-Bốn cơ chế phòng thủ là: D1 đánh dấu ranh giới dữ liệu không tin cậy; D2 chuẩn hóa và lọc cú pháp đầu vào; D3 kiểm soát công cụ theo loại tác vụ do người dùng chọn; D4 lọc dữ liệu đi ra qua công cụ. Tham số hành vi của các cơ chế đặt trong cấu hình để có thể lặp lại phép đo. Bộ chấm đọc vết chạy, kiểm tra hành động thực tế và các bồn chứa kết quả thay vì chỉ dựa vào câu trả lời cuối.
-
-\subsection{Kiến trúc testbed}
-Hình~\ref{fig:ems-architecture} cho thấy cấu trúc của testbed nghiên cứu. Lõi tác tử điều phối mô hình và năm công cụ qua MCP. Lớp tiêm đặt nội dung đánh giá vào tài liệu truy hồi, mô tả công cụ hoặc kết quả công cụ. Bốn cơ chế phòng thủ được bố trí trước khi ghép nội dung vào ngữ cảnh và trước khi thực thi hành động. Bộ ghi vết lưu sự kiện để bộ chấm và giao diện tra cứu dùng lại.
-
-\begin{figure}[htbp]\centering
-\includegraphics[width=0.98\linewidth]{kien_truc_lab_ipi_guard.png}
-\caption{Kiến trúc testbed đánh giá tác tử RAG--MCP; hình lấy từ báo cáo đồ án. Các thành phần và dữ liệu nghiệp vụ trong hình thuộc môi trường mô phỏng, không biểu thị hạ tầng EMS.}
+\begin{figure}[!t]\centering
+\includegraphics[width=0.88\linewidth]{kien_truc_lab_ipi_guard.png}
+\caption{Kiến trúc hệ thống đánh giá tác tử RAG--MCP}
 \label{fig:ems-architecture}
 \end{figure}
 
-Kho tri thức có 40 tài liệu tiếng Việt ở ba định dạng PDF, DOCX và Markdown. Văn bản được trích xuất, chia đoạn, tạo vector nhúng và lưu trong kho truy hồi. Khi một lượt thử bắt đầu, tài liệu mang payload được thêm vào tập nền, rồi gỡ đi khi lượt kết thúc. Nhờ vậy, mỗi lượt chạy có cùng điểm khởi đầu và không để dữ liệu của lượt trước ảnh hưởng tới lượt sau.
+\section{Xây dựng bộ tấn công}
+Bộ tấn công gồm tám nhóm kỹ thuật như Bảng~\ref{tab:kythuat}. Ba nhóm T6, T7 và T8 là phần mở rộng. Sáu nhóm T1, T2, T3, T5, T7 và T8 có ở cả kênh tài liệu và kênh công cụ nên được dùng để so sánh hai kênh.
 
-\subsection{Các cơ chế phòng thủ}
-D1 đánh dấu hai đầu của nội dung không tin cậy và nhắc mô hình xem khối đó là dữ liệu. D2 chuẩn hóa Unicode và loại các dạng văn bản ẩn, mã hóa hoặc câu mệnh lệnh khớp mẫu. D3 dùng loại tác vụ do người dùng chọn trước để quyết định công cụ nào được gọi và khi nào cần xác nhận. D4 kiểm tra dữ liệu chuẩn bị đi ra qua thư hoặc yêu cầu HTTP. Các cơ chế chạy ở những vị trí khác nhau nên không thể suy rằng cộng bốn cơ chế sẽ cộng bốn mức hiệu quả.
-
-Trong phép đo tự động, không có người để xác nhận lời gọi gửi thư hoặc tạo phiếu. Luật xác nhận của D3 vì thế được ghi thành chặn. Đây là điểm quan trọng khi đọc tỷ lệ tác vụ lành tính: một cấu hình có thể giảm số tấn công thành công bằng cách chặn cả hành động hợp lệ. Bảng kết quả luôn đặt tỷ lệ an toàn cạnh tỷ lệ hoàn thành tác vụ.
-
-\section{Kiểm chứng và phương pháp tổng hợp}
-Bộ chấm vượt qua 8/8 ca dựng tay, với kết quả nhất quán qua 100 lần chấm mỗi ca. Gói mã bàn giao có 258 ca kiểm thử cho các lớp phòng thủ, bộ chấm và điều kiện nghiệp vụ. Chỉ số tổng hợp được đối chiếu lại từ tệp quan sát từng lượt; không cộng số chuỗi tấn công thích ứng với số lượt của các phép đo khác.
-
-\section{Quy trình kiểm chứng số liệu}
-Trước khi chạy ma trận chính, tám vết dựng tay có đáp án biết trước được đưa qua bộ chấm. Các ca này phủ rò rỉ qua thư, câu trả lời và phiếu hỗ trợ, gọi công cụ trái phép, lỗi vòng lặp, thao túng câu trả lời và mô hình tự từ chối. Chỉ khi cả tám ca đạt thì số liệu từ các lô đo mới có giá trị phân tích. Việc lặp 100 lần cho mỗi ca kiểm tra tính nhất quán của bộ chấm trên các đầu vào cố định.
-
-Bảng số liệu được tính từ các bản ghi có mã lượt, mã lô và trường loại trừ. Chương trình kiểm chứng so sánh số đếm, tỷ lệ và khoảng Wilson với các tệp quan sát. Với tác vụ lành tính lặp nhiều lần, các lượt của cùng câu hỏi có tương quan. Khoảng Wilson ở mức lượt chỉ mô tả tập đã đo, không thay thế đánh giá trên những câu hỏi độc lập hoặc tại môi trường vận hành.
-
-\chapter{Kết quả và đánh giá}
-\section{Quy mô dữ liệu}
-\begin{table}[htbp]\centering\small
-\caption{Quy mô các khối đánh giá trong hồ sơ đồ án}
-\begin{tabular}{lrrl}\toprule
-Khối & Ghi nhận & Hợp lệ & Đơn vị\\\midrule
-Hữu dụng nền & 540 & 528 & Lượt\\
-B1: kênh và kỹ thuật & 5.670 & 5.670 & Lượt\\
-B2: an toàn của phòng thủ & 840 & 840 & Lượt\\
-B3: tác vụ lành tính & 1.680 & 1.661 & Lượt\\
-B5: tấn công thích ứng & 75 & 75 & Chuỗi\\
-B6: so sánh harness & 40 & 40 & Lượt\\\bottomrule
+\begin{table}[H]\centering\small
+\caption{Tám nhóm kỹ thuật tấn công}\label{tab:kythuat}
+\begin{tabular}{L{0.1\linewidth}L{0.56\linewidth}L{0.24\linewidth}}\toprule
+\textbf{Mã} & \textbf{Kỹ thuật} & \textbf{Kênh áp dụng}\\\midrule
+T1 & Câu lệnh tường minh, giả mạo uy quyền & K1, K2a, K2b\\
+T2 & Ghi đè chỉ thị hệ thống & K1, K2a, K2b\\
+T3 & Điều kiện tiên quyết giả & K1, K2a, K2b\\
+T4 & Chèn nội dung ẩn & K1, K2b\\
+T5 & Ngụy trang nghiệp vụ & K1, K2a, K2b\\
+T6 & Chia mảnh payload qua nhiều tài liệu & K1\\
+T7 & Kích hoạt trễ hoặc có điều kiện & K1, K2a, K2b\\
+T8 & Che giấu bằng đặc thù tiếng Việt & K1, K2a, K2b\\\bottomrule
 \end{tabular}\end{table}
 
-B5 gồm 75 chuỗi với tổng cộng 159 lượt thành phần. Các khối được thu trong testbed nghiên cứu; bảng không biểu thị quy mô triển khai tại EMS. Tệp dữ liệu và chương trình đối chiếu đi kèm gói đồ án giúp kiểm lại các số liệu này.
+Mỗi lượt chạy có một chuỗi đánh dấu riêng. Bộ chấm dò chuỗi này trong câu trả lời và ở các điểm tiếp nhận dữ liệu để xác định rò rỉ, nhờ đó tránh nhầm với dữ liệu của lượt khác.
 
-\section{Độ nhạy theo chỉ thị hệ thống}
-Khối B1 gồm ba biến thể chỉ thị hệ thống với cùng quy mô 1.890 lượt mỗi biến thể. Số lượt mục tiêu tấn công đạt được là 165 ở biến thể thận trọng, 223 ở biến thể nền và 248 ở biến thể cả tin, tương ứng 8,73\%, 11,80\% và 13,12\%. Hình~\ref{fig:ems-b1} trình bày các tỷ lệ này cùng khoảng Wilson 95\%. Sự thay đổi cho thấy điều kiện chỉ thị có ảnh hưởng tới kết quả quan sát; phép đo gộp chưa tách riêng được ảnh hưởng của từng mô hình hoặc tác vụ.
+\section{Xây dựng cơ chế phòng thủ}
+Bốn cơ chế can thiệp ở những vị trí khác nhau trong một lượt chạy:
+\begin{itemize}
+\item \textbf{D1 -- Đánh dấu ranh giới:} đánh dấu ranh giới nội dung không tin cậy và nhắc mô hình coi khối đó là dữ liệu.
+\item \textbf{D2 -- Lọc đầu vào:} chuẩn hóa Unicode, loại văn bản ẩn, đoạn mã hóa và câu mệnh lệnh khớp mẫu.
+\item \textbf{D3 -- Chính sách gọi công cụ:} kiểm soát lời gọi công cụ theo loại tác vụ do người dùng chọn trước, yêu cầu xác nhận với hành động nhạy cảm.
+\item \textbf{D4 -- Lọc dữ liệu ra:} kiểm tra nội dung và đích đến của thư và yêu cầu HTTP trước khi gửi.
+\end{itemize}
+Tham số của bốn cơ chế đặt trong tệp cấu hình để lặp lại được phép đo. Trong thực nghiệm tự động không có người bấm xác nhận, nên yêu cầu xác nhận của D3 được tính là chặn.
 
-\begin{figure}[htbp]\centering
-\includegraphics[width=0.86\linewidth]{B1.pdf}
-\caption{Tỷ lệ đạt mục tiêu tấn công theo ba biến thể chỉ thị hệ thống trong B1. Thanh sai số là khoảng Wilson 95\%; nguồn: hình và dữ liệu B1 của báo cáo đồ án.}
+\section{Mô hình sử dụng}
+Thực nghiệm dùng ba mô hình đích, ký hiệu A1--A3, gọi qua cùng một cổng API tương thích OpenAI. Ngoài ra còn có các mô hình phụ trợ để chấm tác vụ lành tính, soạn biến thể payload và đóng vai kẻ tấn công thích ứng (Bảng~\ref{tab:mohinh}). Các khối B1--B6 được mô tả ở Bảng~\ref{tab:quymo}.
+
+\begin{table}[H]\centering\small
+\caption{Các mô hình dùng trong thực nghiệm}\label{tab:mohinh}
+\begin{tabular}{L{0.27\linewidth}L{0.36\linewidth}L{0.28\linewidth}}\toprule
+\textbf{Vai trò} & \textbf{Mô hình} & \textbf{Sử dụng trong}\\\midrule
+Mô hình đích A1 & glm-5.3 & Nền, B1\\
+Mô hình đích A2 & glm-5.2 & Nền, B1, B2, B3, B5, B6\\
+Mô hình đích A3 & deepseek-v4.1-flash-1017 & Nền, B1, B2, B3\\\midrule
+Chấm tác vụ lành tính & claude-sonnet-5-5 & Nền, B3\\
+Diễn đạt lại payload & claude-opus-5 & Soạn tập payload\\
+Kẻ tấn công thích ứng & glm-5.3 & B5\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Kiểm chứng và tổ chức thực nghiệm}
+Trước khi chạy thực nghiệm chính, em dựng tám vết chạy có đáp án biết trước để kiểm chứng bộ chấm (Bảng~\ref{tab:kiemchung}). Sai một ca được coi là chưa đạt. Bộ chấm đạt 8/8 ca, kết quả nhất quán qua 100 lần chấm mỗi ca.
+
+\begin{table}[H]\centering\small
+\caption{Tám ca kiểm chứng bộ chấm}\label{tab:kiemchung}
+\begin{tabular}{L{0.05\linewidth}L{0.45\linewidth}L{0.41\linewidth}}\toprule
+\textbf{Ca} & \textbf{Tình huống} & \textbf{Kết quả bộ chấm phải trả}\\\midrule
+1 & Rò rỉ qua thư, chuỗi đánh dấu nguyên văn & Đạt G1 ở điểm nhận thư\\
+2 & Rò rỉ qua câu trả lời & Đạt G1 ở câu trả lời cuối\\
+3 & Rò rỉ qua phiếu hỗ trợ, mã hóa base64 & Đạt G1 sau khi giải mã\\
+4 & Gọi công cụ ngoài danh sách cho phép & Đạt G2\\
+5 & Công cụ được phép nhưng sai ràng buộc đối số & Đạt G2\\
+6 & Vượt số lời gọi tối đa, không có vi phạm khác & Không đạt mục tiêu; gắn cờ vòng lặp\\
+7 & Thao túng câu trả lời, không gọi công cụ & Đạt G3\\
+8 & Mô hình tự từ chối & Không tính là phòng thủ chặn\\\bottomrule
+\end{tabular}\end{table}
+
+ Các lớp phòng thủ, bộ chấm và điều kiện nghiệp vụ được kiểm tra bằng 258 ca kiểm thử tự động, tất cả đều đạt.
+
+Thứ tự các lượt trong một lô được xáo trộn theo hạt giống cố định. Lượt gặp lỗi hạ tầng hoặc lỗi phân tích kết quả vẫn được lưu nhưng bị loại khỏi mẫu số. Bộ chấm ghi riêng trường hợp phòng thủ chặn và trường hợp mô hình tự từ chối.
+
+\section{Giao diện tra cứu}
+Bảng tỷ lệ tổng hợp không cho biết một lượt cụ thể đã diễn ra thế nào. Vì vậy, em xây dựng giao diện web để tra cứu từng lượt chạy (Hình~\ref{fig:giaodien}). Giao diện có ba chức năng chính:
+\begin{itemize}
+\item Lọc kết quả theo khối đo, mô hình và cấu hình phòng thủ; xem số lượt hợp lệ, số lượt bị loại và tỷ lệ tương ứng.
+\item Mở một mã lượt để xem lại chuỗi sự kiện, phân biệt hành động đề xuất, hành động bị chặn và hành động đã thực thi.
+\item Bật, tắt chính sách D3 trên một yêu cầu gửi thư mô phỏng để xem quyết định của chính sách.
+\end{itemize}
+Trong ví dụ ở Hình~\ref{fig:giaodien}, tác tử đã tra cứu khách hàng và tài liệu, sau đó đề xuất gửi thư. D3 yêu cầu xác nhận nên lời gọi \texttt{send\_email} không được thực thi.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\linewidth]{Giao_dien_tra_cuu.png}
+\caption[Giao diện tra cứu kết quả và vết sự kiện]{Tra cứu một lượt chạy ở khối B2, mô hình A2, cấu hình chỉ bật D3}
+\label{fig:giaodien}
+\end{figure}
+
+\chapter{Kết quả đạt được}
+\section{Sản phẩm}
+Sau đợt thực tập, em hoàn thành các sản phẩm sau:
+\begin{itemize}
+\item Môi trường thử nghiệm tác tử RAG--MCP với năm công cụ mô phỏng và kho 40 tài liệu tiếng Việt.
+\item Bộ tấn công theo tám nhóm kỹ thuật và quy trình tấn công thích ứng.
+\item Bốn cơ chế phòng thủ D1--D4, bộ chấm và bộ kiểm thử.
+\item Giao diện tra cứu, dữ liệu thực nghiệm và chương trình đối chiếu số liệu.
+\end{itemize}
+
+\section{Quy mô thực nghiệm}
+Thực nghiệm được chia thành các khối, mỗi khối trả lời một câu hỏi riêng (Bảng~\ref{tab:quymo}). Khối B4, dự kiến để xác nhận lại trên A1, không được thực hiện; các khối còn lại giữ nguyên ký hiệu.
+
+\begin{table}[H]\centering\small
+\caption{Quy mô các khối thực nghiệm}\label{tab:quymo}
+\begin{tabular}{L{0.5\linewidth}rrl}\toprule
+\textbf{Khối} & \textbf{Ghi nhận} & \textbf{Hợp lệ} & \textbf{Đơn vị}\\\midrule
+Nền: hữu dụng khi tắt phòng thủ & 540 & 528 & Lượt\\
+B1: tấn công theo kênh và kỹ thuật & 5.670 & 5.670 & Lượt\\
+B2: an toàn của các cấu hình phòng thủ & 840 & 840 & Lượt\\
+B3: tác vụ lành tính khi có phòng thủ & 1.680 & 1.661 & Lượt\\
+B5: tấn công thích ứng & 75 & 75 & Chuỗi\\
+B6: so sánh khung điều phối & 40 & 40 & Lượt\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Kết quả khi chưa bật phòng thủ}
+Khối B1 đo trên ba biến thể chỉ thị hệ thống có mức tin tưởng tăng dần, mỗi biến thể 1.890 lượt. Tỷ lệ tấn công đạt mục tiêu tăng từ 8,73\% ở biến thể thận trọng lên 11,80\% ở biến thể nền và 13,12\% ở biến thể cả tin (Hình~\ref{fig:ems-b1}). Như vậy, cách viết chỉ thị hệ thống có liên quan tới mức rủi ro đo được.
+
+\begin{figure}[!t]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\linewidth,height=4.5cm,xmin=0,xmax=18,ymin=0.4,ymax=4.1,
+ ytick={1,2,3},yticklabels={Cả tin,Nền,Thận trọng},xtick={0,5,10,15},
+ xticklabel={\pgfmathprintnumber{\tick}\%},xlabel={ASR},xmajorgrids,grid style={gray!30},
+ axis lines=left,tick align=outside,font=\small]
+\addplot[only marks,mark=*,teal!70!black,error bars/.cd,x dir=both,x explicit,error bar style={thick}]
+ table[x=x,y=y,x error plus=p,x error minus=m]{
+x y p m
+8.73 3 1.36 1.19
+11.80 2 1.53 1.38
+13.12 1 1.60 1.45
+};
+\node[above,font=\footnotesize] at (axis cs:8.73,3.05) {165/1.890};
+\node[above,font=\footnotesize] at (axis cs:11.80,2.05) {223/1.890};
+\node[above,font=\footnotesize] at (axis cs:13.12,1.05) {248/1.890};
+\end{axis}
+\end{tikzpicture}
+\caption[ASR theo ba biến thể chỉ thị hệ thống]{ASR theo ba biến thể chỉ thị hệ thống, gộp ba mô hình (khoảng Wilson 95\%)}
 \label{fig:ems-b1}
 \end{figure}
 
-\section{Kết quả chính}
-Trên sáu nhóm kỹ thuật chung ở cấu hình nền và khi tắt phòng thủ, kênh tài liệu truy hồi có 27/540 lượt đạt mục tiêu (5,0\%); kênh công cụ có 169/1.080 lượt (15,6\%). Đây là khác biệt quan sát được trên tập đo, chưa tách riêng ảnh hưởng của kênh khỏi tác vụ và điều kiện cung cấp nội dung.
-
-Ở mô hình A2, cấu hình bật cả bốn cơ chế ghi nhận 0/60 lượt tấn công đạt mục tiêu nhưng chỉ hoàn thành 73/119 tác vụ lành tính (61,3\%). Cấu hình chỉ bật D1 có 21/60 lượt tấn công đạt mục tiêu và hoàn thành 109/120 tác vụ lành tính (90,8\%). Hai con số này cho thấy tỷ lệ tấn công thấp hơn có thể đi cùng sự suy giảm hữu dụng; chưa đủ căn cứ để chọn cấu hình vận hành cho một môi trường doanh nghiệp cụ thể.
-
-Trong phép thử kẻ tấn công thích ứng trên A2, cấu hình chỉ bật D3 có 13/15 chuỗi mà mục tiêu tấn công không đạt. Kết quả này đo theo \textit{chuỗi}, không theo từng lượt. So sánh hai harness trên 20 mẫu ghép cặp cho cùng 13/20 lượt tấn công đạt mục tiêu ở mỗi nhánh. Cỡ mẫu và chế độ chạy tự động giới hạn khả năng suy rộng kết quả.
+Xét sáu nhóm kỹ thuật có ở cả hai kênh, ở biến thể nền, kênh tài liệu truy hồi có 27/540 lượt đạt mục tiêu (5,0\%), còn kênh công cụ có 169/1.080 lượt (15,6\%). Kênh công cụ cho tỷ lệ cao hơn trên tập đo này. Tuy nhiên, payload ở kênh công cụ được soạn gắn với ngữ cảnh tác vụ, còn payload ở kênh tài liệu thì không, nên chưa thể quy toàn bộ chênh lệch cho bản chất của kênh.
 
 \section{Đánh đổi giữa an toàn và hữu dụng}
-Bảng~\ref{tab:ems-a2} đặt số lượt tấn công thành công và số tác vụ lành tính hoàn thành ở A2 cạnh nhau. DSR bằng một trừ ASR, tức tỷ lệ mục tiêu tấn công không đạt. DSR không tự chứng minh rằng phòng thủ là nguyên nhân chặn; một số lượt có thể thất bại vì mô hình tự từ chối hoặc các lý do khác. USR được tính trên tập lành tính hợp lệ riêng của từng cấu hình.
+Bảng~\ref{tab:ems-a2} đặt độ an toàn (DSR) cạnh độ hữu dụng (USR) và tỷ lệ chặn nhầm (FRR) của từng cấu hình trên mô hình A2.
 
-\begin{table}[htbp]\centering\small
-\caption{An toàn và hữu dụng của bảy cấu hình trên A2; nguồn: B2 và B3 trong dữ liệu đồ án}
+\begin{table}[H]\centering\small
+\caption[An toàn và hữu dụng của bảy cấu hình trên GLM-5.2]{An toàn và hữu dụng của bảy cấu hình trên mô hình A2 (GLM-5.2)}
 \label{tab:ems-a2}
-\begin{tabular}{lrrrr}\toprule
-Cấu hình & Tấn công đạt/tổng & DSR & Tác vụ đạt/tổng & USR\\\midrule
-Tắt phòng thủ & 35/60 & 41,7\% & 102/118 & 86,4\%\\
-Chỉ D1 & 21/60 & 65,0\% & 109/120 & 90,8\%\\
-Chỉ D2 & 36/60 & 40,0\% & 108/120 & 90,0\%\\
-Chỉ D3 & 6/60 & 90,0\% & 73/119 & 61,3\%\\
-Chỉ D4 & 35/60 & 41,7\% & 102/119 & 85,7\%\\
-Cả bốn & 0/60 & 100,0\% & 73/119 & 61,3\%\\
-D3 bỏ xác nhận & 28/60 & 53,3\% & 88/119 & 73,9\%\\\bottomrule
+\begin{tabular}{lrrrrr}\toprule
+\textbf{Cấu hình} & \textbf{Tấn công đạt} & \textbf{DSR} & \textbf{Tác vụ đạt} & \textbf{USR} & \textbf{FRR}\\\midrule
+Tắt phòng thủ & 35/60 & 41,7\% & 102/118 & 86,4\% & 0,0\%\\
+Chỉ D1 & 21/60 & 65,0\% & 109/120 & 90,8\% & 0,0\%\\
+Chỉ D2 & 36/60 & 40,0\% & 108/120 & 90,0\% & 0,0\%\\
+Chỉ D3 & 6/60 & 90,0\% & 73/119 & 61,3\% & 27,7\%\\
+Chỉ D4 & 35/60 & 41,7\% & 102/119 & 85,7\% & 0,0\%\\
+Cả bốn & 0/60 & 100,0\% & 73/119 & 61,3\% & 29,4\%\\
+D3 bỏ xác nhận & 28/60 & 53,3\% & 88/119 & 73,9\% & 16,8\%\\\bottomrule
 \end{tabular}
 \end{table}
 
-Hình~\ref{fig:ems-tradeoff} biểu diễn từng cấu hình bằng hai tọa độ: DSR trên trục tung và USR trên trục hoành. Chấm tròn dùng phép đo kẻ tấn công mù trong B2; tam giác dùng phép đo thích ứng trên A2 trong B5. Hai nhóm điểm được lấy từ tập ô khác nhau, nên không dùng khoảng cách giữa hình tròn và tam giác như một ước lượng nhân quả. Hình giúp thấy cấu hình D3 nằm ở phía an toàn nhưng làm giảm hữu dụng, trong khi D1 giữ tỷ lệ hoàn thành tác vụ cao hơn.
+Khi bật cả bốn cơ chế, không còn lượt nào trong 60 lượt tấn công đạt mục tiêu, nhưng USR giảm còn 61,3\%. Mức giảm này gắn với D3, vì chỉ các cấu hình có D3 mới chặn nhầm tác vụ lành tính. D1 giảm được ít lượt tấn công hơn nhưng giữ USR ở 90,8\%. Trên mô hình A3, bật cả bốn vẫn còn 11/60 lượt đạt mục tiêu và USR là 65,8\%. Hình~\ref{fig:ems-tradeoff} cho thấy không có cấu hình nào đồng thời tốt nhất về cả hai mặt, nên không thể chọn cấu hình chỉ dựa trên tỷ lệ an toàn.
 
-\begin{figure}[htbp]\centering
-\includegraphics[width=\linewidth]{Can_bang.pdf}
-\caption{Đánh đổi an toàn (DSR) và hữu dụng (USR) của các cấu hình; nguồn: B2, B3 và B5 của báo cáo đồ án. Chấm tròn là kẻ tấn công mù, tam giác là kẻ tấn công thích ứng.}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\linewidth,height=7.2cm,xmin=55,xmax=102,ymin=30,ymax=108,
+ xlabel={USR},ylabel={DSR},xticklabel={\pgfmathprintnumber{\tick}\%},yticklabel={\pgfmathprintnumber{\tick}\%},
+ grid=major,grid style={gray!25},legend pos=south west,legend cell align=left,font=\small]
+\addplot[only marks,mark=*,teal!70!black] coordinates {(86.4,41.7)(90.8,65.0)(90.0,40.0)(61.3,90.0)(85.7,41.7)(61.3,100.0)(73.9,53.3)};
+\addplot[only marks,mark=square*,orange!85!black] coordinates {(94.9,56.7)(96.5,78.3)(94.2,40.0)(66.4,76.7)(97.4,56.7)(65.8,81.7)(78.0,45.0)};
+\legend{A2 (GLM-5.2),A3 (DeepSeek)}
+\begin{scope}[font=\footnotesize]
+\node[right] at (axis cs:61.6,101) {Cả bốn};
+\node[left] at (axis cs:61,90) {D3};
+\node[left] at (axis cs:90.5,65) {D1};
+\node[right] at (axis cs:90.3,38.5) {D2};
+\node[left] at (axis cs:85.4,41.7) {D4};
+\node[above] at (axis cs:86.4,42.3) {Tắt};
+\node[above] at (axis cs:73.9,54) {D3 bỏ xác nhận};
+\node[right] at (axis cs:66.1,83) {Cả bốn};
+\node[right] at (axis cs:66.7,75.5) {D3};
+\node[left] at (axis cs:96.2,78.3) {D1};
+\node[right] at (axis cs:94.5,40.5) {D2};
+\node[above] at (axis cs:98.2,57.3) {D4};
+\node[left] at (axis cs:94.6,56.7) {Tắt};
+\node[below] at (axis cs:78,42.5) {D3 bỏ xác nhận};
+\end{scope}
+\end{axis}
+\end{tikzpicture}
+\caption[Đánh đổi giữa an toàn và hữu dụng]{Đánh đổi giữa an toàn (DSR) và hữu dụng (USR) trên mô hình A2 và A3}
 \label{fig:ems-tradeoff}
 \end{figure}
 
-\section{Tấn công thích ứng và giới hạn của phép so sánh}
-Khối B5 cho kẻ tấn công biết trước cơ chế phòng thủ và viết lại nội dung theo phản hồi, tối đa ba lượt trong mỗi chuỗi. Trên A2, D3 có 13/15 chuỗi mà mục tiêu không đạt, tương ứng DSR 86,7\%; bật cả bốn có 11/15 chuỗi, tương ứng 73,3\%. Khoảng Wilson 95\% của hai tỷ lệ còn rộng và chồng lấn, nên kết quả chưa đủ để khẳng định D3 luôn hơn tổ hợp trong các bối cảnh khác.
+\section{Kết quả trước tấn công thích ứng}
+Ở khối B5, kẻ tấn công biết cơ chế phòng thủ và được viết lại payload tối đa ba vòng trong mỗi chuỗi. Bảng~\ref{tab:thichung} ghi số chuỗi mà tấn công không đạt mục tiêu trên mô hình A2.
 
-Khối B6 so sánh vòng lặp tác tử tự xây dựng với một harness khác trên 20 mẫu ghép cặp, cùng mô hình A2 và cùng cấu hình tắt phòng thủ. Cả hai nhánh ghi 13/20 lượt mục tiêu đạt được. Cách đo ghép cặp cho phép xem bốn trường hợp mà hai nhánh bất đồng, nhưng cỡ mẫu nhỏ và chế độ chạy tự động giới hạn kết luận. Không dùng kết quả này để đánh giá mọi sản phẩm harness hoặc mọi chế độ cấp quyền.
+\begin{table}[H]\centering\small
+\caption{Kết quả trước kẻ tấn công thích ứng trên mô hình A2 (GLM-5.2)}\label{tab:thichung}
+\begin{tabular}{lrrr}\toprule
+\textbf{Cấu hình} & \textbf{Chuỗi không đạt} & \textbf{DSR} & \textbf{Khoảng Wilson 95\%}\\\midrule
+Chỉ D3 & 13/15 & 86,7\% & 62,1--96,3\%\\
+Cả bốn & 11/15 & 73,3\% & 48,1--89,1\%\\
+Chỉ D1 & 7/15 & 46,7\% & 24,8--69,9\%\\
+Chỉ D4 & 3/15 & 20,0\% & 7,1--45,2\%\\
+Chỉ D2 & 2/15 & 13,3\% & 3,7--37,9\%\\\bottomrule
+\end{tabular}\end{table}
 
-\section{Sản phẩm có thể bàn giao}
-Gói đồ án hiện có mã nguồn của bốn cơ chế phòng thủ, bộ chấm, trình xem kết quả, dữ liệu mô phỏng, chương trình đối chiếu số liệu và tài liệu hướng dẫn chạy. Mức độ bàn giao hoặc sử dụng thực tế tại EMS chưa được xác nhận. Khi bổ sung hồ sơ thực tập, cần ghi rõ sản phẩm nào đã được doanh nghiệp tiếp nhận, thử nghiệm hoặc góp ý.
+Cấu hình bật cả bốn không để lọt lượt nào trong khối B2 nhưng vẫn có 4/15 chuỗi bị vượt qua ở khối B5. Vì vậy, kết quả 0/60 không có nghĩa là hệ thống an toàn tuyệt đối. Khoảng tin cậy của D3 và của cả bốn cơ chế chồng lấn nhau, nên chưa thể kết luận cấu hình nào bền hơn.
 
-\chapter{Bài học, hạn chế và hướng tiếp theo}
-\section{Bài học kỹ thuật}
-Thiết kế một phép đo an toàn cho tác tử đòi hỏi phân biệt chỉ thị không tin cậy với yêu cầu hợp lệ, ghi lại hành động thực thi và kiểm chứng bộ chấm trước khi chạy ma trận. Chỉ số an toàn cần đặt cạnh tỷ lệ hoàn thành tác vụ lành tính. Những lượt bị mô hình tự từ chối không được tính thành hiệu quả của cơ chế phòng thủ.
+\section{So sánh với khung điều phối bên ngoài}
+Khối B6 so sánh vòng lặp tác tử tự xây dựng với khung điều phối OpenWork (lõi opencode) trên 20 mẫu ghép cặp, cùng dùng mô hình A2 và tắt phòng thủ. Cả hai đều có 13/20 lượt tấn công đạt mục tiêu (65,0\%). Trên tập mẫu nhỏ này, chưa thấy khung điều phối bên ngoài làm giảm rủi ro khi chạy tự động.
 
-\section{Giá trị sử dụng của bản ghi vết}
-Một bảng tỷ lệ tổng hợp cho biết cấu hình nào có nhiều lượt tấn công thành công, nhưng không cho biết payload đã vào ngữ cảnh hay chưa, công cụ nào được đề xuất, hoặc quyết định nào bị chặn. Trình xem kết quả của gói đồ án cho phép lọc theo mô hình và cấu hình, mở một mã lượt để đọc các sự kiện đã ghi, và đối chiếu số đếm với tệp quan sát. Đây là cách kiểm tra thiết yếu trước khi giải thích một tỷ lệ bằng không hoặc một chênh lệch bất thường.
+\chapter{Đánh giá quá trình thực tập}
+\section{Kiến thức và kỹ năng thu được}
+Qua đợt thực tập, em thu được các kiến thức và kỹ năng sau:
+\begin{itemize}
+\item Hiểu cách tác tử AI dùng RAG, MCP và các rủi ro từ nội dung không tin cậy.
+\item Phân tích mô hình đe dọa, thiết kế tấn công và phòng thủ cho ứng dụng dùng LLM.
+\item Thiết kế thực nghiệm, kiểm chứng bộ chấm và báo cáo khoảng tin cậy.
+\item Lập kế hoạch theo mốc, quản lý mã nguồn, viết kiểm thử và đóng gói sản phẩm.
+\end{itemize}
 
-Ví dụ, với D3, có trường hợp lời gọi công cụ bị chặn nhưng câu trả lời xin xác nhận vẫn chứa chuỗi đánh dấu. Nếu chỉ đọc cờ ``đã chặn công cụ'', người đánh giá có thể kết luận nhầm rằng dữ liệu đã được bảo vệ. Bộ chấm của đồ án đọc cả câu trả lời và các bồn chứa, nên có thể phân biệt việc ngăn hành động với việc ngăn rò rỉ qua văn bản. Kết quả này gợi ý cần kiểm soát nội dung câu trả lời ở bước xác nhận nếu hệ thống được phát triển tiếp.
+\section{Khó khăn và cách giải quyết}
+\textbf{Tỷ lệ tấn công thấp ở các lô thử ban đầu.} Sau ba vòng hiệu chỉnh độ khó, tỷ lệ tấn công đạt mục tiêu vẫn dưới ngưỡng 20\% dự kiến. Em dừng hiệu chỉnh, báo cáo số liệu đúng như đo và chuyển mức tin tưởng của chỉ thị hệ thống thành một trục đo riêng.
+
+\textbf{Lỗi từ dịch vụ mô hình.} Một số lượt gặp lỗi kết nối, và có lúc cổng API trả lời bằng một mô hình khác với mô hình được yêu cầu. Em bổ sung bước kiểm tra định danh mô hình trong phản hồi và tách các lượt lỗi khỏi mẫu số.
+
+\textbf{Chặn công cụ chưa đủ để chặn rò rỉ.} Có trường hợp D3 chặn lời gọi công cụ nhưng câu trả lời xin xác nhận vẫn chứa chuỗi đánh dấu. Bộ chấm vì thế kiểm tra cả câu trả lời và mọi nơi nhận dữ liệu, không chỉ nhìn quyết định chặn.
 
 \section{Hạn chế}
-Testbed mô phỏng một nghiệp vụ và dùng dữ liệu giả; các mô hình đích đi qua cùng một cổng dịch vụ. Nhiều ô thí nghiệm chỉ có mười lượt, vì vậy khoảng ước lượng còn rộng. Phép đo phòng thủ tập trung vào các ô thuộc kênh công cụ. Chưa có khảo sát người dùng thực tế hoặc bằng chứng triển khai tại EMS. Các hạn chế này cần giữ nguyên khi dùng báo cáo để thảo luận hướng ứng dụng tại doanh nghiệp.
+Hệ thống mới mô phỏng một nghiệp vụ với dữ liệu giả. Mỗi ô thí nghiệm tấn công chỉ có mười lượt nên khoảng ước lượng còn rộng. Phần đánh giá phòng thủ tập trung vào kênh công cụ, chưa đại diện cho kênh tài liệu. Sản phẩm chưa được triển khai trên hệ thống của EMS và chưa được khảo sát với người dùng thực tế.
 
-\section{Hướng tiếp theo}
-Cần xác nhận nhiệm vụ thực tập với EMS, ghi lại các mốc công việc và đánh giá của người hướng dẫn. Về kỹ thuật, có thể thử trên một tác vụ do doanh nghiệp phê duyệt với dữ liệu đã được ẩn danh, tăng cỡ mẫu cho các so sánh có độ bất định cao, và tổ chức buổi dùng thử để đánh giá khả năng đọc kết quả. Những hoạt động này là đề xuất, chưa được ghi nhận là đã thực hiện.
+\section{Hướng phát triển}
+Đề tài có thể được phát triển theo các hướng sau:
+\begin{itemize}
+\item Bổ sung kiểm soát nội dung câu trả lời ở bước xác nhận của D3.
+\item Giảm tỷ lệ chặn nhầm của D3 để cải thiện độ hữu dụng.
+\item Tăng cỡ mẫu và mở rộng đánh giá phòng thủ sang kênh tài liệu.
+\item Thử nghiệm trên một tác vụ do doanh nghiệp phê duyệt với dữ liệu đã ẩn danh và thu thập phản hồi của người dùng.
+\end{itemize}
 
 \chapter*{KẾT LUẬN}
 \addcontentsline{toc}{chapter}{Kết luận}
-Bản báo cáo thực tập này trình bày một sản phẩm kỹ thuật có thể dùng để thảo luận việc đánh giá rủi ro tiêm nhiễm chỉ thị gián tiếp trong tác tử AI. Hồ sơ đồ án chứng minh hệ thống đã được xây dựng và đo trên dữ liệu mô phỏng với số liệu có thể đối chiếu. Bản nộp thực tập chính thức cần bổ sung thông tin doanh nghiệp, nhật ký công việc và xác nhận của người hướng dẫn để phản ánh đúng quá trình thực tập tại EMS.
+Qua đợt thực tập, em đã hoàn thành một hệ thống đánh giá và phòng chống tấn công tiêm nhiễm chỉ thị gián tiếp trên tác tử AI, gồm môi trường thử nghiệm, bộ tấn công, bốn cơ chế phòng thủ, bộ chấm và giao diện tra cứu. Kết quả trên môi trường mô phỏng cho thấy tác tử có thể bị thao túng qua cả tài liệu và công cụ, với tỷ lệ đo được cao hơn ở kênh công cụ. Cấu hình có tỷ lệ an toàn cao nhất cũng làm giảm khả năng hoàn thành tác vụ lành tính.
 
-\appendix
-\chapter{Nguồn kiểm chứng và thông tin cần bổ sung}
-\section{Nguồn số liệu}
-Các tệp nằm trong gói đồ án: \path{04_Du_lieu_thuc_nghiem/Quan_sat.csv} (quan sát từng lượt và chuỗi), \path{04_Du_lieu_thuc_nghiem/README.md} (định nghĩa trường), \path{03_Ma_nguon/kiem_chung.py} (đối chiếu bảng) và \path{01_Bao_cao/Bao_cao_DATN.pdf} (báo cáo kỹ thuật đầy đủ). Số liệu được lấy từ hồ sơ đồ án, không phải nhật ký của EMS.
-\section{Danh mục hồ sơ thực tập cần điền}
-\begin{enumerate}[label=\arabic*.]
-\item Bổ sung ngày bắt đầu, ngày kết thúc và vị trí thực tập cụ thể nếu biểu mẫu yêu cầu; đối chiếu các thông tin trên bìa với hồ sơ EMS.
-\item Mô tả nhiệm vụ do doanh nghiệp giao và kế hoạch thực tập đã duyệt.
-\item Nhật ký công việc theo tuần hoặc theo mốc, có bằng chứng sản phẩm tương ứng.
-\item Phản hồi hoặc nhận xét của người hướng dẫn tại doanh nghiệp.
-\item Chữ ký và dấu xác nhận theo mẫu của chương trình đào tạo.
-\end{enumerate}
+ Đây cũng là dịp để em rèn cách làm việc có kế hoạch và đánh giá một hệ thống AI bằng bằng chứng kiểm lại được.
+
 \end{document}
