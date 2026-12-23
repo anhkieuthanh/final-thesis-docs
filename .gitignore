@@ -20,3 +20,4 @@ __pycache__/
 
 # File khoá tạm của Office
 ~$*
+.~lock.*#

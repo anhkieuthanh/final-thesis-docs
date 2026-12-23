@@ -1,5 +1,19 @@
 # CHANGELOG TÀI LIỆU
 
+## 2026-12-23
+- Overleaf (project `6aa65b866ad109f1bc3fe256`, commit `4025070`): đẩy năm tệp `Chuong/0_3`, `0_4`, `4`, `5`, `6` từ
+  `DATN_20250127E_KieuThanhAnh/01_Bao_cao/Nguon_LaTeX`; các tệp khác giữ nguyên. Đã đọc lại, năm tệp khớp từng byte;
+  chưa biên dịch lại trên Overleaf. Lý do: TA yêu cầu đồng bộ.
+- `DATN_20250127E_KieuThanhAnh/01_Bao_cao/Nguon_LaTeX/Chuong/` (`0_3`, `0_4`, `4`, `5`, `6`) và `Bao_cao_DATN.pdf` (AI soạn): thêm mục 5.2.4 và Bảng 5.2 về độ nhạy của ASR theo cách chấm G3, giới hạn (xii) ở mục 4.7, số đọc lại ở tóm tắt Việt–Anh; giữ nguyên số của bộ chấm làm số chính; mục 5.2.4 ghi rõ nhãn đọc lại do công cụ AI gán (TA duyệt). Lý do: quy tắc G3 so chuỗi ghi đạt cả câu từ chối có nhắc lại mã (368/491 lượt, 356 thuộc A3).
+- Cùng các tệp trên: sửa mức suy luận của A3 thành trung bình (theo `config/models.yaml`); thống nhất H2 "ủng hộ một phần" và RQ6 "chưa đo D1, D2, D4" giữa Chương 4, 5, 6; nêu phạm vi can thiệp của D2, D4 ở B2, B5; nêu R1 cùng R4 là nguồn chặn nhầm của D3; rút câu cuối Chương 4 và 6. Lý do: nội dung cũ không khớp cấu hình và vết chạy.
+- `DATN_20250127E_KieuThanhAnh/04_Du_lieu_thuc_nghiem/` (`Do_nhay_G3.csv`, `README.md`), `03_Ma_nguon/kiem_chung.py`: thêm nhãn đọc lại của 491 lượt và chuỗi G3 (AI gán, chưa có người soát) cùng phép đối chiếu tương ứng; không sửa `Quan_sat.csv`, bộ chấm hay cấu hình. Lý do: số độ nhạy phải truy được nguồn.
+- `DATN_20250127E_KieuThanhAnh/02_Slide_bao_ve/` (`Bao_ve_DATN.pptx`, `Bao_ve_DATN.pdf`; AI soạn): thêm số ASR sau khi đọc lại nhãn G3 cạnh số của bộ chấm ở slide 6, 7, 8, giới hạn về cách chấm G3 ở slide 14, ghi chú diễn giả ở slide 6–9 và 14. Lý do: đồng bộ với mục 5.2.4 của báo cáo.
+- `docs/08. On bao ve/`: cập nhật bài tự học theo báo cáo hiện hành; thêm `nhan_g3_doc_lai.csv` (kèm câu trả lời) và `doc_mau_g3.py` để TA tự soát nhãn; bỏ `uoc_luong_g3.py`. Lý do: nhãn từng câu thay cho phép dò từ khóa.
+
+## 2026-12-22
+- `docs/08. On bao ve/` (`on_bao_ve_3_gio.html`, `uoc_luong_g3.py`): thêm bài tự học 180 phút để ôn bảo vệ (AI soạn) và script chỉ đọc ước lượng số lượt G3 bị chấm nhầm; lý do: TA cần nắm bài toán, mã nguồn và các điểm yếu trước buổi bảo vệ. Không sửa báo cáo, bộ chấm hay dữ liệu.
+- `DATN_20250127E_KieuThanhAnh/06_Bao_cao_thuc_tap/` (`Bao_cao_thuc_tap_EMS.tex`, PDF, `README.md`, `Hinhve/Giao_dien_tra_cuu.png`): viết lại theo bố cục và văn phong báo cáo thực tập (AI soạn); điền thông tin EMS từ trang công ty; bỏ mã học phần, ghi chú AI trên bìa và phụ lục nhận xét; thêm tên mô hình, bảng kỹ thuật, tám ca kiểm chứng, tấn công thích ứng và ảnh giao diện; vẽ lại hai biểu đồ Chương 4; sửa mô tả hiệu chỉnh độ khó, lượt bị loại và cách diễn giải DSR cho khớp báo cáo đồ án; lý do: yêu cầu của TA, lỗi tràn bảng và trang trống.
+
 ## 2026-12-18
 - `DATN_20250127E_KieuThanhAnh/01_Bao_cao/Nguon_LaTeX/` (`Bia.tex`, `Chuong/0_2`–`0_4`, `1`–`6`, `Phu_luc.tex`, `Viet_tat.tex`, `Danh_sach_tai_lieu_tham_khao.bib`) và `Bao_cao_DATN.pdf`: kiểm duyệt toàn báo cáo theo `docs/06. Track/Tieu_chuan_kiem_duyet_bao_cao.md`; Ch1 viết lại §1.2–1.4 (bốn đóng góp cốt lõi, bố cục đúng), Ch2 bỏ số kiểm kê không có bằng chứng và bảng số, Ch3 còn 10 trang và thêm §3.6 chỉ số đo, Ch4 thêm §4.6.3 (H1–H6, RQ3–RQ6) và mở rộng §4.7 lên mười một giới hạn, Ch5 bỏ bảng và số không truy được (`tab:c5-rq6-map`, `tab:c5-soattay`) và thêm phần việc cá nhân C1–C8, Ch6 khớp H1–H6 và nêu ND6 chưa thực hiện, Viết tắt thành 38 mục, bìa thêm MSSV; lý do: khớp mẫu SOICT, khớp CSV và mã bàn giao, bỏ nội dung thiếu bằng chứng.
 - `Chuong/4_Ket_qua_thuc_nghiem.tex`: bỏ bảng công cụ–phiên bản và cột kho nghiên cứu ở bảng thống kê xây dựng, bỏ số 156/174; lý do: số chỉ có ở kho nghiên cứu, không truy được từ gói bàn giao.
